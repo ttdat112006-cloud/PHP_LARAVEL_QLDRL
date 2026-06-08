@@ -112,19 +112,19 @@ class SuKienController extends Controller
             'dia_diem' => $request->dia_diem,
             'yeu_cau_dang_ky_truoc' => $request->input('yeu_cau_dang_ky_truoc', true),
             'trang_thai' => 'hoat_dong',
-            'trang_thai_duyet' => 'cho_duyet', // Wait for PCTSV approval
+            'trang_thai_duyet' => 'da_duyet', // Auto-approved directly
             'doi_tuong_loc' => count($filters) > 0 ? $filters : null,
             'nguoi_tao_id' => Auth::id(),
         ]);
 
         if (request()->expectsJson()) {
             return response()->json([
-                'message' => 'Tạo sự kiện thành công, đang chờ Phòng CTSV phê duyệt bài đăng.',
+                'message' => 'Tạo sự kiện thành công, bài đăng đã hoạt động.',
                 'event' => $event
             ], 201);
         }
 
-        return back()->with('success', 'Tạo bài đăng sự kiện thành công! Đang chờ duyệt.');
+        return back()->with('success', 'Tạo bài đăng sự kiện thành công!');
     }
 
     /**

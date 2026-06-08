@@ -20,11 +20,28 @@ class WebAuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
+            'username' => 'required|string',
             'password' => 'required',
         ]);
 
-        $user = NguoiDung::where('email', $credentials['email'])->first();
+        $username = $credentials['username'];
+        $user = null;
+
+        if (filter_var($username, FILTER_VALIDATE_EMAIL)) {
+            $user = NguoiDung::where('email', $username)->first();
+        } else {
+            // Find by student code
+            $student = \App\Models\SinhVien::where('ma_sinh_vien', $username)->first();
+            if ($student) {
+                $user = NguoiDung::find($student->nguoi_dung_id);
+            } else {
+                // Find by staff code
+                $staff = \App\Models\NhanSu::where('ma_nhan_su', $username)->first();
+                if ($staff) {
+                    $user = NguoiDung::find($staff->nguoi_dung_id);
+                }
+            }
+        }
 
         if ($user && Hash::check($credentials['password'], $user->mat_khau_hash)) {
             Auth::login($user, $request->has('remember'));
@@ -33,8 +50,8 @@ class WebAuthController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'Thông tin đăng nhập không chính xác hoặc tài khoản không tồn tại.',
-        ])->onlyInput('email');
+            'username' => 'Thông tin đăng nhập không chính xác hoặc tài khoản không tồn tại.',
+        ])->onlyInput('username');
     }
 
     public function logout(Request $request)
@@ -50,10 +67,12 @@ class WebAuthController extends Controller
         $user = Auth::user();
         $roleCodes = $user->vaiTros->pluck('ma_vai_tro')->toArray();
 
-        if (in_array('admin_he_thong', $roleCodes) || in_array('phong_ctsv', $roleCodes)) {
+        if (in_array('admin_he_thong', $roleCodes)) {
+            return redirect('/admin');
+        } elseif (in_array('phong_ctsv', $roleCodes)) {
             return redirect('/pctsv');
-        } elseif (in_array('co_van_hoc_tap', $roleCodes)) {
-            return redirect('/advisor');
+        } elseif (in_array('giang_vien', $roleCodes)) {
+            return redirect('/teacher');
         } elseif (in_array('ban_can_su_lop', $roleCodes)) {
             return redirect('/monitor');
         } elseif (in_array('sinh_vien', $roleCodes)) {

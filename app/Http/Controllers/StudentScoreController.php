@@ -112,7 +112,7 @@ class StudentScoreController extends Controller
         $user = Auth::user();
         $roleCodes = $user->vaiTros->pluck('ma_vai_tro')->toArray();
 
-        if (!in_array('ban_can_su_lop', $roleCodes) && !in_array('co_van_hoc_tap', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
+        if (!in_array('ban_can_su_lop', $roleCodes) && !in_array('giang_vien', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
             return response()->json(['message' => 'Bạn không có quyền duyệt cấp này.'], 403);
         }
 
@@ -120,7 +120,7 @@ class StudentScoreController extends Controller
         $sinhVien = SinhVien::findOrFail($phieu->sinh_vien_id);
 
         // Check if class monitor belongs to same class
-        if (in_array('ban_can_su_lop', $roleCodes) && (!in_array('co_van_hoc_tap', $roleCodes) && !in_array('phong_ctsv', $roleCodes))) {
+        if (in_array('ban_can_su_lop', $roleCodes) && (!in_array('giang_vien', $roleCodes) && !in_array('phong_ctsv', $roleCodes))) {
             $bcsStudent = $user->sinhVien;
             if ($bcsStudent->lop_id !== $sinhVien->lop_id) {
                 return response()->json(['message' => 'Bạn chỉ được duyệt sinh viên cùng lớp.'], 403);
@@ -208,7 +208,7 @@ class StudentScoreController extends Controller
         $user = Auth::user();
         $roleCodes = $user->vaiTros->pluck('ma_vai_tro')->toArray();
 
-        if (!in_array('co_van_hoc_tap', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
+        if (!in_array('giang_vien', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
             return response()->json(['message' => 'Bạn không có quyền duyệt cấp này.'], 403);
         }
 
@@ -216,7 +216,7 @@ class StudentScoreController extends Controller
         $sinhVien = SinhVien::findOrFail($phieu->sinh_vien_id);
 
         // Verify advisor assignment
-        if (in_array('co_van_hoc_tap', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
+        if (in_array('giang_vien', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
             $isAdvisor = DB::table('phan_cong_co_van')
                 ->join('nhan_su', 'phan_cong_co_van.nhan_su_id', '=', 'nhan_su.id')
                 ->where('nhan_su.nguoi_dung_id', $user->id)
@@ -283,7 +283,7 @@ class StudentScoreController extends Controller
                 'phieu' => $phieu->fresh('chiTiets')
             ]);
         }
-        return redirect('/advisor')->with('success', 'Cố vấn học tập đã duyệt và chốt điểm rèn luyện cấp lớp!');
+        return redirect('/teacher')->with('success', 'Cố vấn học tập đã duyệt và chốt điểm rèn luyện cấp lớp!');
     }
 
     /**

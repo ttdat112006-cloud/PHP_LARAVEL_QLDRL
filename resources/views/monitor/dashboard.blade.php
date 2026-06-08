@@ -15,11 +15,37 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
     }
 
     .info-grid {
         display: flex;
         gap: 3rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 992px) {
+        .class-info-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .info-grid {
+            gap: 1.5rem;
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .info-grid {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .modal-content {
+            max-width: 95% !important;
+            padding: 1.25rem !important;
+        }
     }
 
     .info-item {
@@ -53,7 +79,7 @@
     }
 
     .data-table tr:hover {
-        background: rgba(255, 255, 255, 0.01);
+        background: rgba(0, 0, 0, 0.015);
     }
 
     .status-badge {
@@ -65,12 +91,12 @@
         text-transform: uppercase;
     }
 
-    .status-chua-lam { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
-    .status-dang-lam { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
-    .status-cho-lop { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-    .status-cho-covan { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
-    .status-cho-pctsv { background: rgba(6, 182, 212, 0.15); color: var(--secondary); }
-    .status-da-khoa { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .status-chua-lam { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); }
+    .status-dang-lam { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+    .status-cho-lop { background: rgba(59, 130, 246, 0.12); color: #1d4ed8; }
+    .status-cho-covan { background: rgba(168, 85, 247, 0.12); color: #7e22ce; }
+    .status-cho-pctsv { background: rgba(6, 182, 212, 0.12); color: #0369a1; }
+    .status-da-khoa { background: rgba(16, 185, 129, 0.12); color: #047857; }
 
     /* Tab Switcher */
     .tab-nav {
@@ -93,8 +119,8 @@
 
     .tab-btn.active {
         color: white;
-        background: rgba(79, 70, 229, 0.2);
-        border: 1px solid rgba(79, 70, 229, 0.3);
+        background: var(--primary);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
     }
 
     .tab-content {
@@ -113,7 +139,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(15, 23, 42, 0.75);
+        background: rgba(15, 23, 42, 0.4);
         backdrop-filter: blur(4px);
         z-index: 1000;
         justify-content: center;
@@ -128,6 +154,8 @@
         max-width: 600px;
         width: 100%;
         padding: 2rem;
+        background: #ffffff;
+        color: var(--text-main);
     }
 </style>
 @endsection
@@ -137,8 +165,8 @@
     <!-- Class Info Header -->
     <div class="class-info-header glass-panel">
         <div>
-            <h2 style="font-weight: 700; font-size: 1.5rem; color: white;">BÀN CÁN SỰ LỚP PORTAL</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem;">Học kỳ 1 - Năm học 2025-2026</p>
+            <h2 style="font-weight: 700; font-size: 1.5rem; color: var(--text-main);">BÀN CÁN SỰ LỚP PORTAL</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">{{ $kyDanhGia->ten_ky_danh_gia ?? 'Chưa mở kỳ đánh giá' }}</p>
         </div>
         <div class="info-grid">
             <div class="info-item">
@@ -169,7 +197,8 @@
         <div id="tab-students" class="tab-content active">
             <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Danh sách Sinh viên Lớp</h3>
             
-            <table class="data-table">
+            <div class="table-responsive">
+                <table class="data-table">
                 <thead>
                     <tr>
                         <th style="width: 15%;">Mã SV</th>
@@ -198,24 +227,35 @@
                             </td>
                             <td>
                                 @if($status === 'cho_lop_duyet')
-                                    <button class="btn-custom btn-primary" onclick="openReviewModal('{{ $phieu->id }}', '{{ $sv->ho_ten }}', '{{ $phieu->tong_diem_sinh_vien }}')" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-                                        <i class="fa-solid fa-gavel"></i> Duyệt điểm
-                                    </button>
+                                    <div style="display: flex; gap: 0.25rem;">
+                                        <button class="btn-custom btn-primary" onclick="openReviewModal('{{ $phieu->id }}', '{{ $sv->ho_ten }}', '{{ $phieu->tong_diem_sinh_vien }}')" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                            <i class="fa-solid fa-gavel"></i> Duyệt
+                                        </button>
+                                        <a href="/sheets/{{ $phieu->id }}/review" class="btn-custom btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                            Xem
+                                        </a>
+                                    </div>
+                                @elseif($phieu)
+                                    <a href="/sheets/{{ $phieu->id }}/review" class="btn-custom btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                        Xem chi tiết
+                                    </a>
                                 @else
-                                    <button class="btn-custom btn-secondary" disabled style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Xem chi tiết</button>
+                                    <button class="btn-custom btn-secondary" disabled style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Chưa lập phiếu</button>
                                 @endif
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Tab 2: Claims review list -->
         <div id="tab-claims" class="tab-content">
             <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Minh chứng yêu cầu cần duyệt</h3>
             
-            <table class="data-table">
+            <div class="table-responsive">
+                <table class="data-table">
                 <thead>
                     <tr>
                         <th style="width: 15%;">Mã SV</th>
@@ -238,7 +278,7 @@
                                     $files = DB::table('minh_chung_yeu_cau')->where('yeu_cau_cong_diem_id', $claim->id)->get();
                                 @endphp
                                 @foreach($files as $file)
-                                    <a href="{{ $file->duong_dan_tep }}" target="_blank" style="color: var(--primary-light); text-decoration: underline; font-size: 0.8rem; display: block;">
+                                    <a href="{{ $file->duong_dan_tep }}" target="_blank" style="color: var(--primary); text-decoration: underline; font-size: 0.8rem; display: block;">
                                         <i class="fa-solid fa-paperclip"></i> Tệp {{ $loop->iteration }}
                                     </a>
                                 @endforeach
@@ -255,7 +295,7 @@
                                     <form action="/monitor/claims/{{ $claim->id }}/approve" method="POST" style="display: inline;">
                                         @csrf
                                         <input type="hidden" name="hanh_dong" value="tu_choi">
-                                        <button type="submit" class="btn-custom btn-primary" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2);">
+                                        <button type="submit" class="btn-custom btn-primary" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.2);">
                                             <i class="fa-solid fa-xmark"></i>
                                         </button>
                                     </form>
@@ -269,6 +309,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>
@@ -277,7 +318,7 @@
 <div id="review-modal" class="modal">
     <div class="modal-content glass-panel">
         <h3 style="margin-bottom: 0.5rem; font-weight: 700;">DUYỆT PHIẾU ĐIỂM KỲ ĐÁNH GIÁ</h3>
-        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">Sinh viên: <strong id="modal-student-name" style="color: white;"></strong> | Điểm tự chấm: <strong id="modal-student-score" style="color: var(--secondary);"></strong>đ</p>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">Sinh viên: <strong id="modal-student-name" style="color: var(--text-main); font-weight: 700;"></strong> | Điểm tự chấm: <strong id="modal-student-score" style="color: var(--primary);"></strong>đ</p>
         
         <form id="modal-review-form" action="" method="POST">
             @csrf

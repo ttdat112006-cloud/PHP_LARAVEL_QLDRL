@@ -22,7 +22,7 @@ class UserAndOrgSeeder extends Seeder
 
         $donViKhoaItId = DB::table('don_vi')->insertGetId([
             'ma_don_vi' => 'K_CNTT',
-            'ten_don_vi' => 'Khoa Công nghệ thông tin',
+            'ten_don_vi' => 'Khoa Công nghệ thông tin điện tử',
             'loai_don_vi' => 'khoa',
             'trang_thai' => 'hoat_dong',
         ]);
@@ -30,7 +30,7 @@ class UserAndOrgSeeder extends Seeder
         // 2. Seed Khoa
         $khoaItId = DB::table('khoa')->insertGetId([
             'ma_khoa' => 'CNTT',
-            'ten_khoa' => 'Khoa Công nghệ thông tin',
+            'ten_khoa' => 'Khoa Công nghệ thông tin điện tử',
             'don_vi_id' => $donViKhoaItId,
             'trang_thai' => 'hoat_dong',
         ]);
@@ -39,7 +39,7 @@ class UserAndOrgSeeder extends Seeder
         $nganhItId = DB::table('nganh')->insertGetId([
             'khoa_id' => $khoaItId,
             'ma_nganh' => '7480201',
-            'ten_nganh' => 'Công nghệ thông tin',
+            'ten_nganh' => 'Công nghệ thông tin điện tử',
             'trang_thai' => 'hoat_dong',
         ]);
 
@@ -50,17 +50,16 @@ class UserAndOrgSeeder extends Seeder
         $lopId = DB::table('lop')->insertGetId([
             'nganh_id' => $nganhItId,
             'he_dao_tao_id' => $heCaoDangId,
-            'ma_lop' => 'CD-CNTT-21A',
-            'ten_lop' => 'Lớp Cao đẳng Công nghệ thông tin 21A',
-            'khoa_hoc' => 'Kóa 21',
-            'nam_nhap_hoc' => 2021,
+            'ma_lop' => 'CD24CT4',
+            'ten_lop' => 'Lớp Cao đẳng Công nghệ thông tin Khóa 24 - Lớp 4',
+            'khoa_hoc' => 'Khóa 2024',
+            'nam_nhap_hoc' => 2024,
             'trang_thai' => 'hoat_dong',
         ]);
 
         // Helper roles lookup
         $roleAdminId = DB::table('vai_tro')->where('ma_vai_tro', 'admin_he_thong')->value('id');
         $rolePctsvId = DB::table('vai_tro')->where('ma_vai_tro', 'phong_ctsv')->value('id');
-        $roleCovanId = DB::table('vai_tro')->where('ma_vai_tro', 'co_van_hoc_tap')->value('id');
         $roleGiangvienId = DB::table('vai_tro')->where('ma_vai_tro', 'giang_vien')->value('id');
         $roleSinhvienId = DB::table('vai_tro')->where('ma_vai_tro', 'sinh_vien')->value('id');
         $roleBcsId = DB::table('vai_tro')->where('ma_vai_tro', 'ban_can_su_lop')->value('id');
@@ -102,8 +101,21 @@ class UserAndOrgSeeder extends Seeder
             'trang_thai' => 'hoat_dong',
         ]);
 
+        // Create BTC (Ban to chuc)
+        $roleBtcId = DB::table('vai_tro')->where('ma_vai_tro', 'don_vi_to_chuc')->value('id');
+        $btcUser = $createUser('btc@itc.edu.vn', $roleBtcId);
+        DB::table('nhan_su')->insert([
+            'nguoi_dung_id' => $btcUser,
+            'don_vi_id' => $donViPctsId,
+            'ma_nhan_su' => 'BTC001',
+            'ho_ten' => 'Ban Tổ Chức Sự Kiện',
+            'chuc_vu' => 'Trưởng ban sự kiện',
+            'loai_nhan_su' => 'nhan_vien',
+            'trang_thai' => 'hoat_dong',
+        ]);
+
         // Create Advisor (Cố vấn)
-        $covanUser = $createUser('covan@itc.edu.vn', [$roleCovanId, $roleGiangvienId], 'lop', $lopId);
+        $covanUser = $createUser('covan@itc.edu.vn', $roleGiangvienId, 'lop', $lopId);
         $covanNhanSuId = DB::table('nhan_su')->insertGetId([
             'nguoi_dung_id' => $covanUser,
             'don_vi_id' => $donViKhoaItId,
@@ -140,7 +152,7 @@ class UserAndOrgSeeder extends Seeder
         $bcsSvId = DB::table('sinh_vien')->insertGetId([
             'nguoi_dung_id' => $bcsUser,
             'lop_id' => $lopId,
-            'ma_sinh_vien' => 'SV001',
+            'ma_sinh_vien' => '501240001',
             'ho_ten' => 'Phạm Lớp Trưởng',
             'gioi_tinh' => 'Nam',
             'trang_thai_hoc_tap' => 'dang_hoc',
@@ -154,13 +166,46 @@ class UserAndOrgSeeder extends Seeder
 
         // Create Normal Student
         $sinhvienUser = $createUser('sinhvien@itc.edu.vn', $roleSinhvienId, 'lop', $lopId);
-        DB::table('sinh_vien')->insert([
+        $sinhvienSvId = DB::table('sinh_vien')->insertGetId([
             'nguoi_dung_id' => $sinhvienUser,
             'lop_id' => $lopId,
-            'ma_sinh_vien' => 'SV002',
+            'ma_sinh_vien' => '501240353',
             'ho_ten' => 'Nguyễn Sinh Viên',
             'gioi_tinh' => 'Nữ',
             'trang_thai_hoc_tap' => 'dang_hoc',
+        ]);
+
+        // Create Course Section (Lớp học phần) for subject teacher using _LHP rule
+        $monHocId = DB::table('mon_hoc')->insertGetId([
+            'ma_mon_hoc' => 'INT3110',
+            'ten_mon_hoc' => 'Công nghệ Web',
+            'so_tin_chi' => 3,
+            'trang_thai' => 'hoat_dong',
+        ]);
+
+        $lopHocPhanId = DB::table('lop_hoc_phan')->insertGetId([
+            'ma_lop_hoc_phan' => 'CD24CT4_LHP_WEB',
+            'mon_hoc_id' => $monHocId,
+            'nhan_su_id' => $covanNhanSuId, // Taught by GV001
+            'nam_hoc_id' => $namHocId,
+            'hoc_ky' => 'Học kỳ 1',
+            'trang_thai' => 'hoat_dong',
+        ]);
+
+        // Enroll students in Course Section
+        DB::table('sinh_vien_lop_hoc_phan')->insert([
+            [
+                'sinh_vien_id' => $bcsSvId,
+                'lop_hoc_phan_id' => $lopHocPhanId,
+                'diem_gpa' => 3.5,
+                'trang_thai' => 'hoat_dong'
+            ],
+            [
+                'sinh_vien_id' => $sinhvienSvId,
+                'lop_hoc_phan_id' => $lopHocPhanId,
+                'diem_gpa' => 3.8,
+                'trang_thai' => 'hoat_dong'
+            ]
         ]);
 
         echo "Seeded users, units, classes, and subjects successfully!\n";

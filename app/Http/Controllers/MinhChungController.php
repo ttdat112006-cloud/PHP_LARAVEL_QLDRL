@@ -26,7 +26,10 @@ class MinhChungController extends Controller
         $sinhVien = $user->sinhVien;
 
         if (!$sinhVien) {
-            return response()->json(['message' => 'Chỉ tài khoản sinh viên mới được gửi yêu cầu cộng điểm.'], 403);
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Chỉ tài khoản sinh viên mới được gửi yêu cầu cộng điểm.'], 403);
+            }
+            return back()->withErrors(['message' => 'Chỉ tài khoản sinh viên mới được gửi yêu cầu cộng điểm.']);
         }
 
         $request->validate([
@@ -41,11 +44,17 @@ class MinhChungController extends Controller
         $tieuChi = TieuChi::findOrFail($request->tieu_chi_id);
 
         if (!$tieuChi->cho_phep_sinh_vien_tu_khai) {
-            return response()->json(['message' => 'Tiêu chí này không cho phép sinh viên tự khai.'], 400);
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Tiêu chí này không cho phép sinh viên tự khai.'], 400);
+            }
+            return back()->withErrors(['tieu_chi_id' => 'Tiêu chí này không cho phép sinh viên tự khai.'])->withInput();
         }
 
         if ($request->diem_de_nghi > $tieuChi->diem_toi_da) {
-            return response()->json(['message' => 'Điểm đề nghị vượt quá điểm tối đa của tiêu chí (' . $tieuChi->diem_toi_da . 'đ).'], 400);
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Điểm đề nghị vượt quá điểm tối đa của tiêu chí (' . $tieuChi->diem_toi_da . 'đ).'], 400);
+            }
+            return back()->withErrors(['diem_de_nghi' => 'Điểm đề nghị vượt quá điểm tối đa của tiêu chí (' . $tieuChi->diem_toi_da . 'đ).'])->withInput();
         }
 
         // Create the claim request
@@ -62,14 +71,22 @@ class MinhChungController extends Controller
         // Upload and save evidence files
         if ($request->hasFile('minh_chung_files')) {
             foreach ($request->file('minh_chung_files') as $file) {
-                $path = $file->store('minh_chung', 'public');
+                $fileName = time() . '_' . uniqid() . '_' . $file->getClientOriginalName();
+                
+                // Fetch file details before moving the temporary file
+                $originalName = $file->getClientOriginalName();
+                $mimeType = $file->getClientMimeType();
+                $size = $file->getSize();
+                
+                $file->move(public_path('uploads/minh_chung'), $fileName);
+                $fileUrl = asset('uploads/minh_chung/' . $fileName);
                 
                 DB::table('minh_chung_yeu_cau')->insert([
                     'yeu_cau_cong_diem_id' => $claim->id,
-                    'ten_tep' => $file->getClientOriginalName(),
-                    'duong_dan_tep' => Storage::url($path),
-                    'loai_tep' => $file->getClientMimeType(),
-                    'kich_thuoc' => $file->getSize(),
+                    'ten_tep' => $originalName,
+                    'duong_dan_tep' => $fileUrl,
+                    'loai_tep' => $mimeType,
+                    'kich_thuoc' => $size,
                     'ngay_tai_len' => Carbon::now(),
                 ]);
             }
@@ -131,7 +148,7 @@ class MinhChungController extends Controller
 
         if ($claim->trang_thai === 'cho_lop_duyet') {
             // Must be class monitor in same class
-            if (!in_array('ban_can_su_lop', $roleCodes) && !in_array('co_van_hoc_tap', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
+            if (!in_array('ban_can_su_lop', $roleCodes) && !in_array('giang_vien', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
                 return response()->json(['message' => 'Bạn không phải là Ban cán sự lớp để duyệt cấp này.'], 403);
             }
             
@@ -146,12 +163,12 @@ class MinhChungController extends Controller
 
         } elseif ($claim->trang_thai === 'cho_covan_duyet') {
             // Must be class Advisor (Cố vấn)
-            if (!in_array('co_van_hoc_tap', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
+            if (!in_array('giang_vien', $roleCodes) && !in_array('phong_ctsv', $roleCodes)) {
                 return response()->json(['message' => 'Bạn không phải là Cố vấn học tập của lớp.'], 403);
             }
 
             // Verify if this advisor is assigned to student's class
-            if (in_array('co_van_hoc_tap', $roleCodes)) {
+            if (in_array('giang_vien', $roleCodes)) {
                 $isAdvisor = DB::table('phan_cong_co_van')
                     ->join('nhan_su', 'phan_cong_co_van.nhan_su_id', '=', 'nhan_su.id')
                     ->where('nhan_su.nguoi_dung_id', $user->id)

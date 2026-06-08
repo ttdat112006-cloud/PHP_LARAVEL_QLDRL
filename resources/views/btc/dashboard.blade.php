@@ -10,6 +10,31 @@
         gap: 1.5rem;
     }
 
+    @media (max-width: 992px) {
+        .btc-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .event-item {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+        .event-item button {
+            width: 100%;
+            justify-content: center;
+        }
+        .modal-content {
+            max-width: 95% !important;
+            padding: 1.25rem !important;
+        }
+        .checkbox-group {
+            grid-template-columns: 1fr;
+        }
+    }
+
     .form-group {
         margin-bottom: 1.25rem;
     }
@@ -22,20 +47,7 @@
         color: var(--text-main);
     }
 
-    .form-control {
-        width: 100%;
-        padding: 0.75rem 1rem;
-        background: rgba(15, 23, 42, 0.6);
-        border: 1px solid var(--border-dark);
-        border-radius: 10px;
-        color: white;
-        font-size: 0.95rem;
-        outline: none;
-    }
 
-    .form-control:focus {
-        border-color: var(--primary-light);
-    }
 
     .checkbox-group {
         display: grid;
@@ -54,7 +66,7 @@
 
     /* Event list */
     .event-item {
-        background: rgba(255, 255, 255, 0.02);
+        background: #ffffff;
         border: 1px solid var(--border-dark);
         border-radius: 12px;
         padding: 1.25rem;
@@ -62,6 +74,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
     }
 
     .event-info h4 {
@@ -82,7 +95,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(15, 23, 42, 0.9);
+        background: rgba(15, 23, 42, 0.45);
         backdrop-filter: blur(8px);
         z-index: 1000;
         justify-content: center;
@@ -99,6 +112,8 @@
         padding: 2.5rem;
         text-align: center;
         position: relative;
+        background: #ffffff;
+        color: var(--text-main);
     }
 
     .qr-wrapper {
@@ -181,7 +196,7 @@
 
             <div class="form-group">
                 <label for="event-tieu-chi">Tiêu chí được cộng điểm rèn luyện:</label>
-                <select id="event-tieu-chi" name="tieu_chi_id" class="form-control" style="background-color: var(--bg-dark);" required>
+                <select id="event-tieu-chi" name="tieu_chi_id" class="form-control" required>
                     <option value="">-- Chọn tiêu chí cộng điểm --</option>
                     @foreach($criteria as $tc)
                         <option value="{{ $tc->id }}">{{ $tc->ma_tieu_chi }} - {{ $tc->ten_tieu_chi }}</option>

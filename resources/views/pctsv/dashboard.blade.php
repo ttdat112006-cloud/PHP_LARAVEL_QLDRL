@@ -15,11 +15,33 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
     }
 
     .info-grid {
         display: flex;
         gap: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 992px) {
+        .pctsv-info-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .info-grid {
+            gap: 1.5rem;
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .info-grid {
+            flex-direction: column;
+            gap: 1rem;
+        }
     }
 
     .info-item {
@@ -53,7 +75,7 @@
     }
 
     .data-table tr:hover {
-        background: rgba(255, 255, 255, 0.01);
+        background: rgba(0, 0, 0, 0.015);
     }
 
     .status-badge {
@@ -65,12 +87,12 @@
         text-transform: uppercase;
     }
 
-    .status-chua-lam { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
-    .status-dang-lam { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
-    .status-cho-lop { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-    .status-cho-covan { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
-    .status-cho-pctsv { background: rgba(6, 182, 212, 0.15); color: var(--secondary); }
-    .status-da-khoa { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .status-chua-lam { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); }
+    .status-dang-lam { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+    .status-cho-lop { background: rgba(59, 130, 246, 0.12); color: #1d4ed8; }
+    .status-cho-covan { background: rgba(168, 85, 247, 0.12); color: #7e22ce; }
+    .status-cho-pctsv { background: rgba(6, 182, 212, 0.12); color: #0369a1; }
+    .status-da-khoa { background: rgba(16, 185, 129, 0.12); color: #047857; }
 
     /* Tab Switcher */
     .tab-nav {
@@ -93,8 +115,8 @@
 
     .tab-btn.active {
         color: white;
-        background: rgba(16, 185, 129, 0.2);
-        border: 1px solid rgba(16, 185, 129, 0.3);
+        background: var(--primary);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
     }
 
     .tab-content {
@@ -134,15 +156,15 @@
     <!-- PCTSV Header -->
     <div class="pctsv-info-header glass-panel">
         <div>
-            <h2 style="font-weight: 700; font-size: 1.5rem; color: white;">PHÒNG CÔNG TÁC SINH VIÊN PORTAL</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem;">Học kỳ 1 - Năm học 2025-2026</p>
+            <h2 style="font-weight: 700; font-size: 1.5rem; color: var(--text-main);">PHÒNG CÔNG TÁC SINH VIÊN PORTAL</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">{{ $kyDanhGia->ten_ky_danh_gia ?? 'Chưa mở kỳ đánh giá' }}</p>
         </div>
         <div class="info-grid">
             <div class="info-item">
                 <i class="fa-solid fa-bullhorn"></i>
                 <div>
-                    <div style="font-weight: 700; font-size: 1.1rem;">{{ $pendingEvents->count() }} Bài đăng</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">SỰ KIỆN CHỜ DUYỆT</div>
+                    <div style="font-weight: 700; font-size: 1.1rem;">{{ $events->count() }} Bài đăng</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">TỔNG SỐ SỰ KIỆN</div>
                 </div>
             </div>
             <div class="info-item">
@@ -165,29 +187,30 @@
     <!-- Main Panel -->
     <div class="glass-panel" style="padding: 2rem;">
         <div class="tab-nav">
-            <button class="tab-btn active" onclick="switchTab('tab-events')"><i class="fa-solid fa-bullhorn"></i> Duyệt bài đăng sự kiện ({{ $pendingEvents->count() }})</button>
+            <button class="tab-btn active" onclick="switchTab('tab-events')"><i class="fa-solid fa-bullhorn"></i> Quản lý bài đăng sự kiện ({{ $events->count() }})</button>
             <button class="tab-btn" onclick="switchTab('tab-claims')"><i class="fa-solid fa-circle-check"></i> Duyệt minh chứng ({{ $pendingClaims->count() }})</button>
             <button class="tab-btn" onclick="switchTab('tab-sheets')"><i class="fa-solid fa-lock"></i> Khóa điểm rèn luyện ({{ $pendingSheets->count() }})</button>
             <button class="tab-btn" onclick="switchTab('tab-classes')"><i class="fa-solid fa-school"></i> Quản lý tổng quan lớp</button>
         </div>
 
-        <!-- Tab 1: Approve Event Posts -->
+        <!-- Tab 1: Manage Event Posts -->
         <div id="tab-events" class="tab-content active">
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Danh sách Bài đăng Sự kiện/Phong trào chờ duyệt</h3>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Danh sách Bài đăng Sự kiện/Phong trào đang hoạt động</h3>
             
-            <table class="data-table">
+            <div class="table-responsive">
+                <table class="data-table">
                 <thead>
                     <tr>
                         <th style="width: 15%;">Người tạo / BTC</th>
-                        <th style="width: 25%;">Tên sự kiện / Nội dung</th>
+                        <th style="width: 30%;">Tên sự kiện / Nội dung</th>
                         <th style="width: 12%;">Tiêu chí cộng</th>
                         <th style="width: 8%;">Điểm cộng</th>
                         <th style="width: 20%;">Thời gian & Đối tượng</th>
-                        <th style="width: 20%;">Hành động</th>
+                        <th style="width: 15%;">Trạng thái</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($pendingEvents as $event)
+                    @forelse($events as $event)
                         <tr>
                             <td>
                                 <strong>{{ $event->donViToChuc->ten_don_vi ?? 'Không rõ' }}</strong>
@@ -209,51 +232,31 @@
                                 </div>
                             </td>
                             <td>
-                                <div style="display: flex; gap: 0.25rem; position: relative;">
-                                    <form action="/events/{{ $event->id }}/approve" method="POST" style="display: inline;">
-                                        @csrf
-                                        <input type="hidden" name="hanh_dong" value="duyet">
-                                        <button type="submit" class="btn-custom btn-success" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;">
-                                            <i class="fa-solid fa-check"></i> Phê duyệt đăng
-                                        </button>
-                                    </form>
-                                    
-                                    <button class="btn-custom btn-primary" onclick="toggleRejectPopover('{{ $event->id }}')" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2);">
-                                        <i class="fa-solid fa-xmark"></i> Từ chối
-                                    </button>
-
-                                    <!-- Reject Popover Form -->
-                                    <div id="reject-popover-{{ $event->id }}" class="reject-popover">
-                                        <form action="/events/{{ $event->id }}/approve" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="hanh_dong" value="tu_choi">
-                                            <div class="form-group" style="margin-bottom: 0.75rem;">
-                                                <label style="font-size: 0.75rem; color: var(--text-muted);">Lý do từ chối:</label>
-                                                <textarea name="ly_do_tu_choi" class="form-control" rows="2" style="background-color: var(--bg-dark); font-size: 0.8rem;" required></textarea>
-                                            </div>
-                                            <div style="display: flex; gap: 0.25rem; justify-content: flex-end;">
-                                                <button type="button" class="btn-custom btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="toggleRejectPopover('{{ $event->id }}')">Hủy</button>
-                                                <button type="submit" class="btn-custom btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; background: var(--danger);">Từ chối</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
+                                @if($event->trang_thai_duyet === 'da_duyet')
+                                    <span class="status-badge status-da-khoa">Hoạt động</span>
+                                @elseif($event->trang_thai_duyet === 'tu_choi')
+                                    <span class="status-badge status-chua-lam" title="Lý do: {{ $event->ly_do_tu_choi }}">Từ chối</span>
+                                @else
+                                    <span class="status-badge status-dang-lam">Chờ duyệt</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" style="color: var(--text-muted); text-align: center; padding: 2rem;">Không có bài đăng sự kiện nào chờ duyệt.</td>
+                            <td colspan="6" style="color: var(--text-muted); text-align: center; padding: 2rem;">Không có bài đăng sự kiện nào trong hệ thống.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Tab 2: Approve Claims -->
         <div id="tab-claims" class="tab-content">
             <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Minh chứng yêu cầu cộng điểm chờ Trường duyệt (Quyết định điểm chính thức)</h3>
             
-            <table class="data-table">
+            <div class="table-responsive">
+                <table class="data-table">
                 <thead>
                     <tr>
                         <th style="width: 15%;">Mã SV / Lớp</th>
@@ -282,7 +285,7 @@
                                     $files = DB::table('minh_chung_yeu_cau')->where('yeu_cau_cong_diem_id', $claim->id)->get();
                                 @endphp
                                 @foreach($files as $file)
-                                    <a href="{{ $file->duong_dan_tep }}" target="_blank" style="color: var(--primary-light); text-decoration: underline; font-size: 0.8rem; display: block;">
+                                    <a href="{{ $file->duong_dan_tep }}" target="_blank" style="color: var(--primary); text-decoration: underline; font-size: 0.8rem; display: block;">
                                         <i class="fa-solid fa-paperclip"></i> Tệp {{ $loop->iteration }}
                                     </a>
                                 @endforeach
@@ -299,7 +302,7 @@
                                     <form action="/claims/{{ $claim->id }}/approve" method="POST" style="display: inline;">
                                         @csrf
                                         <input type="hidden" name="hanh_dong" value="tu_choi">
-                                        <button type="submit" class="btn-custom btn-primary" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2);">
+                                        <button type="submit" class="btn-custom btn-primary" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.2);">
                                             <i class="fa-solid fa-xmark"></i> Bác bỏ
                                         </button>
                                     </form>
@@ -313,13 +316,15 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Tab 3: Lock evaluation sheets -->
         <div id="tab-sheets" class="tab-content">
             <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Phiếu điểm rèn luyện chờ xét duyệt & khóa điểm chính thức</h3>
             
-            <table class="data-table">
+            <div class="table-responsive">
+                <table class="data-table">
                 <thead>
                     <tr>
                         <th style="width: 15%;">Mã SV / Lớp</th>
@@ -358,13 +363,15 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Tab 4: Class monitoring Overview -->
         <div id="tab-classes" class="tab-content">
             <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Tổng quan Danh sách Lớp toàn trường</h3>
             
-            <table class="data-table">
+            <div class="table-responsive">
+                <table class="data-table">
                 <thead>
                     <tr>
                         <th style="width: 15%;">Mã lớp</th>
@@ -393,6 +400,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>

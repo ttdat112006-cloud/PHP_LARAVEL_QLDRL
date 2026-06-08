@@ -47,5 +47,14 @@ class YeuCauCongDiem extends Model
     {
         return $this->belongsTo(NguoiDung::class, 'nguoi_duyet_hien_tai_id');
     }
-    
+
+    /**
+     * Get associated evidence files from the join table.
+     */
+    public function getFilesAttribute()
+    {
+        return \Illuminate\Support\Facades\DB::table('minh_chung_yeu_cau')
+            ->where('yeu_cau_cong_diem_id', $this->id)
+            ->get();
+    }
 }

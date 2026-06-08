@@ -48,21 +48,7 @@
         color: var(--text-main);
     }
 
-    .form-control {
-        width: 100%;
-        padding: 0.75rem 1rem;
-        background: rgba(15, 23, 42, 0.6);
-        border: 1px solid var(--border-dark);
-        border-radius: 10px;
-        color: white;
-        font-size: 0.95rem;
-        outline: none;
-    }
 
-    .form-control:focus {
-        border-color: var(--primary-light);
-        box-shadow: 0 0 0 2px rgba(129, 207, 248, 0.2);
-    }
 
     .remember-forgot {
         display: flex;
@@ -112,8 +98,8 @@
 
     .credential-hint {
         margin-top: 2rem;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid var(--border-dark);
+        background: rgba(79, 70, 229, 0.04);
+        border: 1px solid rgba(79, 70, 229, 0.15);
         border-radius: 10px;
         padding: 1rem;
         font-size: 0.8rem;
@@ -160,8 +146,8 @@
             @csrf
             
             <div class="form-group">
-                <label for="email">Tên đăng nhập (Email)</label>
-                <input type="email" id="email" name="email" class="form-control" placeholder="example@itc.edu.vn" required value="{{ old('email') }}">
+                <label for="username">Tên đăng nhập (Email hoặc Mã số)</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="example@itc.edu.vn hoặc Mã số..." required value="{{ old('username') }}">
             </div>
 
             <div class="form-group">
@@ -184,11 +170,13 @@
         <div class="credential-hint">
             <h4>💡 Tài khoản demo thử nghiệm:</h4>
             <ul>
-                <li onclick="fillCred('sinhvien@itc.edu.vn')">Sinh viên: <span>sinhvien@itc.edu.vn</span> (Mật khẩu: password)</li>
-                <li onclick="fillCred('bancansu@itc.edu.vn')">Lớp trưởng: <span>bancansu@itc.edu.vn</span> (Mật khẩu: password)</li>
-                <li onclick="fillCred('covan@itc.edu.vn')">Cố vấn: <span>covan@itc.edu.vn</span> (Mật khẩu: password)</li>
-                <li onclick="fillCred('pctsv@itc.edu.vn')">Phòng CTSV: <span>pctsv@itc.edu.vn</span> (Mật khẩu: password)</li>
+                <li onclick="fillCred('501240353')">Sinh viên: MSSV <span>501240353</span> (hoặc sinhvien@itc.edu.vn)</li>
+                <li onclick="fillCred('bancansu@itc.edu.vn')">Lớp trưởng: <span>bancansu@itc.edu.vn</span></li>
+                <li onclick="fillCred('GV001')">Cố vấn: MSNS <span>GV001</span> (hoặc covan@itc.edu.vn)</li>
+                <li onclick="fillCred('pctsv@itc.edu.vn')">Phòng CTSV: <span>pctsv@itc.edu.vn</span></li>
+                <li onclick="fillCred('btc@itc.edu.vn')">Ban Tổ Chức: <span>btc@itc.edu.vn</span></li>
             </ul>
+            <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--text-muted);">Mật khẩu chung: <strong style="color: var(--primary); font-weight: 700;">password</strong></div>
         </div>
     </div>
 </div>
@@ -197,7 +185,7 @@
 @section('scripts')
 <script>
     function fillCred(email) {
-        document.getElementById('email').value = email;
+        document.getElementById('username').value = email;
         document.getElementById('password').value = 'password';
     }
 </script>

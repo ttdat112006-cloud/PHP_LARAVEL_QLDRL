@@ -16,10 +16,12 @@ Route::get('/', function () {
         $user = Auth::user();
         $roleCodes = $user->vaiTros->pluck('ma_vai_tro')->toArray();
 
-        if (in_array('admin_he_thong', $roleCodes) || in_array('phong_ctsv', $roleCodes)) {
+        if (in_array('admin_he_thong', $roleCodes)) {
+            return redirect('/admin');
+        } elseif (in_array('phong_ctsv', $roleCodes)) {
             return redirect('/pctsv');
-        } elseif (in_array('co_van_hoc_tap', $roleCodes)) {
-            return redirect('/advisor');
+        } elseif (in_array('giang_vien', $roleCodes)) {
+            return redirect('/teacher');
         } elseif (in_array('ban_can_su_lop', $roleCodes)) {
             return redirect('/monitor');
         } elseif (in_array('sinh_vien', $roleCodes)) {
@@ -71,9 +73,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/monitor/claims/{id}/approve', [MinhChungController::class, 'approveClaim']);
     Route::post('/monitor/sheets/{sheetId}/approve', [StudentScoreController::class, 'classApprove']);
 
-    // Cố vấn học tập / Advisor Dashboard & Actions
-    Route::get('/advisor', [WebViewController::class, 'advisorDashboard']);
-    Route::post('/advisor/sheets/{sheetId}/approve', [StudentScoreController::class, 'advisorApprove']);
+    // Admin Dashboard & Actions
+    Route::get('/admin', [WebViewController::class, 'adminDashboard']);
+    Route::post('/admin/users', [\App\Http\Controllers\AdminController::class, 'storeUser']);
+    Route::post('/admin/classes', [\App\Http\Controllers\AdminController::class, 'createClass']);
+    Route::post('/admin/course-sections', [\App\Http\Controllers\AdminController::class, 'createCourseSection']);
+    Route::post('/admin/allocate-student', [\App\Http\Controllers\AdminController::class, 'allocateStudent']);
+    Route::post('/admin/evaluation-periods', [\App\Http\Controllers\AdminController::class, 'createEvaluationPeriod']);
+    Route::post('/admin/evaluation-periods/{id}/toggle', [\App\Http\Controllers\AdminController::class, 'toggleEvaluationPeriod']);
+    Route::post('/admin/criteria', [\App\Http\Controllers\AdminController::class, 'createCriterion']);
+    Route::post('/admin/criteria/{id}/update', [\App\Http\Controllers\AdminController::class, 'updateCriterion']);
+
+    // Giảng viên / Teacher Dashboard & Actions
+    Route::get('/teacher', [WebViewController::class, 'teacherDashboard']);
+    Route::post('/teacher/sheets/{sheetId}/approve', [StudentScoreController::class, 'advisorApprove']);
+    Route::post('/teacher/appoint-monitor', [WebViewController::class, 'appointMonitor']);
 
     // Phòng CTSV Dashboard & Actions
     Route::get('/pctsv', [WebViewController::class, 'pctsvDashboard']);

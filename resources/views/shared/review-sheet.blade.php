@@ -10,6 +10,12 @@
         gap: 1.5rem;
     }
 
+    @media (max-width: 992px) {
+        .review-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
     .student-card {
         padding: 1.5rem;
         height: fit-content;
@@ -57,7 +63,7 @@
 
     .criteria-row-1 {
         font-weight: 700;
-        background: rgba(255, 255, 255, 0.02);
+        background: rgba(0, 0, 0, 0.02);
     }
 
     .criteria-row-2 {
@@ -67,12 +73,13 @@
     .score-input {
         width: 80px;
         text-align: center;
-        background: rgba(15, 23, 42, 0.6);
-        border: 1px solid var(--border-dark);
-        color: white;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: var(--text-main);
         border-radius: 6px;
         padding: 0.35rem;
         font-weight: 600;
+        transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .score-input:focus {
@@ -86,11 +93,11 @@
         font-size: 0.75rem;
         font-weight: 600;
     }
-    .badge-sys { background: rgba(79, 70, 229, 0.15); color: var(--primary-light); }
-    .badge-stud { background: rgba(6, 182, 212, 0.15); color: var(--secondary); }
-    .badge-class { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
-    .badge-adv { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
-    .badge-pctsv { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .badge-sys { background: rgba(79, 70, 229, 0.12); color: #4338ca; }
+    .badge-stud { background: rgba(6, 182, 212, 0.12); color: #0369a1; }
+    .badge-class { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+    .badge-adv { background: rgba(168, 85, 247, 0.12); color: #7e22ce; }
+    .badge-pctsv { background: rgba(16, 185, 129, 0.12); color: #047857; }
 </style>
 @endsection
 
@@ -98,11 +105,15 @@
 <div class="review-grid">
     <!-- Student details sidebar -->
     <div class="student-card glass-panel">
-        <h3 style="font-weight: 700; margin-bottom: 0.5rem; color: white;">Thông tin Sinh viên</h3>
+        <h3 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-main);">Thông tin Sinh viên</h3>
         <div class="info-list">
             <div class="info-row">
                 <span class="info-lbl">Họ và tên:</span>
                 <span class="info-val" style="color: var(--secondary);">{{ $phieu->sinhVien->ho_ten }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-lbl">Email:</span>
+                <span class="info-val" style="word-break: break-all; text-align: right; font-size: 0.85rem;">{{ $phieu->sinhVien->nguoiDung->email ?? 'N/A' }}</span>
             </div>
             <div class="info-row">
                 <span class="info-lbl">Mã SV:</span>
@@ -128,7 +139,7 @@
 
         <div style="margin-top: 2rem;">
             <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">TỔNG ĐIỂM HIỆN TẠI</div>
-            <div style="font-size: 2.25rem; font-weight: 800; color: white; display: flex; align-items: baseline; gap: 0.25rem;">
+            <div style="font-size: 2.25rem; font-weight: 800; color: var(--text-main); display: flex; align-items: baseline; gap: 0.25rem;">
                 {{ $phieu->tong_diem_chinh_thuc ?? 0 }}
                 <span style="font-size: 0.9rem; font-weight: 400; color: var(--text-muted);">/ 100đ</span>
             </div>
@@ -158,7 +169,7 @@
             if ($role === 'monitor') {
                 $actionUrl = '/monitor/sheets/' . $phieu->id . '/approve';
             } elseif ($role === 'advisor') {
-                $actionUrl = '/advisor/sheets/' . $phieu->id . '/approve';
+                $actionUrl = '/teacher/sheets/' . $phieu->id . '/approve';
             } elseif ($role === 'pctsv') {
                 $actionUrl = '/pctsv/sheets/' . $phieu->id . '/approve';
             }
@@ -166,7 +177,8 @@
 
         <form action="{{ $actionUrl }}" method="POST">
             @csrf
-            <table class="criteria-table">
+            <div class="table-responsive">
+                <table class="criteria-table">
                 <thead>
                     <tr>
                         <th style="width: 8%;">Mã</th>
@@ -253,6 +265,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
 
             @if($role !== 'guest')
                 <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 0.5rem; border-top: 1px solid var(--border-dark); padding-top: 1.5rem;">

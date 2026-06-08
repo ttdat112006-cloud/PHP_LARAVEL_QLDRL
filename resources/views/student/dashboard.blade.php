@@ -10,6 +10,26 @@
         gap: 1.5rem;
     }
 
+    @media (max-width: 992px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .event-card {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+        .event-card form, .event-card button {
+            width: 100%;
+        }
+        .event-card button {
+            justify-content: center;
+        }
+    }
+
     .profile-card {
         padding: 1.5rem;
         text-align: center;
@@ -30,7 +50,7 @@
     }
 
     .stat-box {
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(0, 0, 0, 0.02);
         border: 1px solid var(--border-dark);
         border-radius: 12px;
         padding: 1rem;
@@ -76,8 +96,8 @@
 
     .tab-btn.active {
         color: white;
-        background: rgba(79, 70, 229, 0.2);
-        border: 1px solid rgba(79, 70, 229, 0.3);
+        background: var(--primary);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
     }
 
     .tab-content {
@@ -90,7 +110,7 @@
 
     /* Event Post Cards */
     .event-card {
-        background: rgba(255, 255, 255, 0.02);
+        background: #ffffff;
         border: 1px solid var(--border-dark);
         border-radius: 12px;
         padding: 1.25rem;
@@ -98,6 +118,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
     }
 
     .event-details h3 {
@@ -181,12 +202,12 @@
     }
 
     .criteria-table tr:hover {
-        background: rgba(255, 255, 255, 0.01);
+        background: rgba(0, 0, 0, 0.015);
     }
 
     .criteria-row-1 {
         font-weight: 700;
-        background: rgba(255, 255, 255, 0.02);
+        background: rgba(0, 0, 0, 0.02);
     }
 
     .criteria-row-2 {
@@ -216,6 +237,156 @@
         gap: 0.75rem;
         font-size: 0.9rem;
     }
+
+    /* Split layout for QR & Claims */
+    .qr-grid, .claims-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.3fr;
+        gap: 1.5rem;
+        align-items: start;
+        margin-top: 1rem;
+    }
+
+    @media (max-width: 992px) {
+        .qr-grid, .claims-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* File upload design */
+    .file-upload-wrapper {
+        position: relative;
+        width: 100%;
+        min-height: 120px;
+        border: 2px dashed var(--border-dark);
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: rgba(0, 0, 0, 0.005);
+        padding: 1rem;
+    }
+
+    .file-upload-wrapper:hover {
+        border-color: var(--primary-light);
+        background: rgba(79, 70, 229, 0.05);
+    }
+
+    .file-upload-wrapper input[type="file"] {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .file-upload-icon {
+        font-size: 2rem;
+        color: var(--text-muted);
+    }
+
+    .file-upload-text {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    .file-upload-text strong {
+        color: var(--primary-light);
+    }
+
+    /* Scan animation */
+    .scan-line {
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(to right, transparent, var(--success), transparent);
+        box-shadow: 0 0 8px var(--success);
+        animation: scanAnim 3s linear infinite;
+        z-index: 2;
+    }
+
+    @keyframes scanAnim {
+        0% { top: 0%; }
+        50% { top: 100%; }
+        100% { top: 0%; }
+    }
+
+    /* History panels and lists */
+    .history-card {
+        background: #ffffff;
+        border: 1px solid var(--border-dark);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+    }
+
+    .history-card:hover {
+        background: #f1f5f9;
+        transform: translateY(-2px);
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .status-cho_lop_duyet {
+        background: rgba(245, 158, 11, 0.12);
+        color: #b45309;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .status-cho_covan_duyet {
+        background: rgba(249, 115, 22, 0.12);
+        color: #c2410c;
+        border: 1px solid rgba(249, 115, 22, 0.2);
+    }
+
+    .status-cho_pctsv_duyet {
+        background: rgba(168, 85, 247, 0.12);
+        color: #7e22ce;
+        border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+
+    .status-da_duyet {
+        background: rgba(16, 185, 129, 0.12);
+        color: #047857;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .status-da_tu_choi {
+        background: rgba(239, 68, 68, 0.12);
+        color: #b91c1c;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .status-cho_duyet {
+        background: rgba(245, 158, 11, 0.12);
+        color: #b45309;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .status-tu_choi {
+        background: rgba(239, 68, 68, 0.12);
+        color: #b91c1c;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
 </style>
 @endsection
 
@@ -227,10 +398,29 @@
             <i class="fa-solid fa-user-astronaut"></i>
         </div>
         <h3>{{ $sinhVien->ho_ten }}</h3>
-        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">MSV: {{ $sinhVien->ma_sinh_vien }}</p>
-        <p style="font-size: 0.9rem; margin-top: 0.5rem; font-weight: 500;">Lớp: {{ $sinhVien->lop->ma_lop }}</p>
-        <p style="font-size: 0.8rem; color: var(--text-muted);">{{ $sinhVien->lop->nganh->ten_nganh }}</p>
-        <p style="font-size: 0.8rem; color: var(--text-muted);">{{ $sinhVien->lop->heDaoTao->ten_he }}</p>
+        
+        <div class="info-list" style="margin-top: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.85rem;">
+            <div class="info-row" style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.35rem;">
+                <span class="info-lbl" style="color: var(--text-muted); padding-right: 0.5rem;">Email:</span>
+                <span class="info-val" style="font-weight: 600; text-align: right; word-break: break-all;">{{ $sinhVien->nguoiDung->email ?? 'N/A' }}</span>
+            </div>
+            <div class="info-row" style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.35rem;">
+                <span class="info-lbl" style="color: var(--text-muted);">Mã SV:</span>
+                <span class="info-val" style="font-weight: 600; text-align: right;">{{ $sinhVien->ma_sinh_vien }}</span>
+            </div>
+            <div class="info-row" style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.35rem;">
+                <span class="info-lbl" style="color: var(--text-muted);">Hệ Đào tạo:</span>
+                <span class="info-val" style="font-weight: 600; text-align: right;">{{ $sinhVien->lop->heDaoTao->ten_he }}</span>
+            </div>
+            <div class="info-row" style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.35rem;">
+                <span class="info-lbl" style="color: var(--text-muted); padding-right: 0.5rem;">Khoa:</span>
+                <span class="info-val" style="font-weight: 600; text-align: right;">{{ $sinhVien->lop->nganh->khoa->ten_khoa ?? 'N/A' }}</span>
+            </div>
+            <div class="info-row" style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.35rem;">
+                <span class="info-lbl" style="color: var(--text-muted);">Lớp:</span>
+                <span class="info-val" style="font-weight: 600; text-align: right;">{{ $sinhVien->lop->ma_lop }}</span>
+            </div>
+        </div>
 
         <div class="stat-box">
             <div class="stat-item">
@@ -297,7 +487,7 @@
         <!-- 2. SHEET TAB -->
         <div id="tab-sheet" class="tab-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <h2 style="font-weight: 700; font-size: 1.35rem;">Phiếu tự đánh giá học kỳ</h2>
+                <h2 style="font-weight: 700; font-size: 1.35rem;">{{ $kyDanhGia->ten_ky_danh_gia ?? 'Phiếu tự đánh giá học kỳ' }}</h2>
                 <div style="display: flex; gap: 0.5rem;">
                     <a href="/student/sync-scores" class="btn-custom btn-secondary">
                         <i class="fa-solid fa-arrows-rotate"></i> Đồng bộ điểm học tập
@@ -314,7 +504,8 @@
 
             <form action="/student/evaluate/submit" method="POST">
                 @csrf
-                <table class="criteria-table">
+                <div class="table-responsive">
+                    <table class="criteria-table">
                     <thead>
                         <tr>
                             <th style="width: 10%;">Mã</th>
@@ -356,6 +547,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
 
                 <div style="margin-top: 1.5rem; text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem;">
                     <button type="submit" name="nop_phieu" value="0" class="btn-custom btn-secondary">Lưu nháp</button>
@@ -368,33 +560,79 @@
         <div id="tab-qr" class="tab-content">
             <h2 style="margin-bottom: 1rem; font-weight: 700; font-size: 1.35rem;">Điểm danh quét QR Realtime</h2>
             
-            <div class="scanner-box glass-panel">
-                <h3>Vị trí quét mã QR</h3>
-                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Hãy căn chỉnh máy ảnh của trình duyệt vào mã QR động hiển thị trên máy chiếu của BTC.</p>
-                
-                <div class="camera-placeholder">
-                    <i class="fa-solid fa-camera"></i>
-                    <div class="scan-overlay"></div>
-                </div>
-
-                <div style="margin-bottom: 1.5rem;">
-                    <p id="location-status" style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-location-crosshairs"></i> Đang lấy toạ độ GPS...</p>
-                </div>
-
-                <form id="checkin-form" action="/student/checkin" method="POST">
-                    @csrf
-                    <input type="hidden" id="geo-lat" name="latitude">
-                    <input type="hidden" id="geo-lng" name="longitude">
+            <div class="qr-grid">
+                <!-- Left: Scanner Simulator -->
+                <div class="scanner-box glass-panel" style="margin: 0; width: 100%; max-width: 100%;">
+                    <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem;"><i class="fa-solid fa-expand"></i> Khung quét QR</h3>
+                    <p style="color: var(--text-muted); font-size: 0.825rem; margin-bottom: 1.25rem;">Căn chỉnh camera vào mã QR động do ban tổ chức hiển thị.</p>
                     
-                    <div class="form-group" style="text-align: left;">
-                        <label for="qr-token-input">Nhập Token QR (Dành cho kiểm thử/Scan thủ công):</label>
-                        <input type="text" id="qr-token-input" name="token" class="form-control" placeholder="Nhập chuỗi token từ mã QR..." required>
+                    <div class="camera-placeholder" style="margin-bottom: 1rem;">
+                        <i class="fa-solid fa-camera"></i>
+                        <div class="scan-overlay"></div>
+                        <div class="scan-line"></div>
                     </div>
 
-                    <button type="submit" class="btn-custom btn-primary" style="width: 100%; justify-content: center;">
-                        <i class="fa-solid fa-circle-check"></i> Xác nhận điểm danh
-                    </button>
-                </form>
+                    <div style="margin-bottom: 1.25rem;">
+                        <p id="location-status" style="font-size: 0.825rem; color: var(--text-muted);"><i class="fa-solid fa-location-crosshairs"></i> Đang lấy toạ độ GPS...</p>
+                    </div>
+
+                    <form id="checkin-form" action="/student/checkin" method="POST">
+                        @csrf
+                        <input type="hidden" id="geo-lat" name="latitude">
+                        <input type="hidden" id="geo-lng" name="longitude">
+                        
+                        <div class="form-group">
+                            <label for="qr-token-input" style="font-size: 0.825rem;">Nhập mã Token QR (Scan thủ công):</label>
+                            <input type="text" id="qr-token-input" name="token" class="form-control" placeholder="Dán mã token QR tại đây..." required>
+                        </div>
+
+                        <button type="submit" class="btn-custom btn-primary" style="width: 100%; justify-content: center; margin-top: 0.5rem;">
+                            <i class="fa-solid fa-circle-check"></i> Xác nhận điểm danh
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Attendance History -->
+                <div class="glass-panel" style="padding: 1.5rem; height: 100%; min-height: 480px; display: flex; flex-direction: column;">
+                    <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.5rem;">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử điểm danh sự kiện
+                    </h3>
+                    
+                    <div class="history-list" style="flex: 1; overflow-y: auto; max-height: 430px; padding-right: 0.25rem;">
+                        @forelse($attendances as $att)
+                            <div class="history-card">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <h4 style="font-size: 0.95rem; font-weight: 600; line-height: 1.3;">{{ $att->suKien->ten_su_kien }}</h4>
+                                    <span class="status-badge status-{{ $att->trang_thai_duyet }}">
+                                        @if($att->trang_thai_duyet === 'cho_duyet')
+                                            Chờ duyệt
+                                        @elseif($att->trang_thai_duyet === 'da_duyet')
+                                            Đã duyệt
+                                        @elseif($att->trang_thai_duyet === 'tu_choi')
+                                            Từ chối
+                                        @else
+                                            {{ $att->trang_thai_duyet }}
+                                        @endif
+                                    </span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.775rem; color: var(--text-muted);">
+                                    <span><i class="fa-regular fa-clock"></i> {{ \Carbon\Carbon::parse($att->thoi_gian_diem_danh)->format('H:i d/m/Y') }}</span>
+                                    @if($att->diem_thuong > 0)
+                                        <span style="color: var(--success); font-weight: 600;"><i class="fa-solid fa-star"></i> Điểm thưởng: +{{ $att->diem_thuong }}</span>
+                                    @endif
+                                    @if($att->trang_thai_duyet === 'da_duyet')
+                                        <span style="color: var(--secondary); font-weight: 600;"><i class="fa-solid fa-circle-plus"></i> Cộng: +{{ $att->suKien->diem_du_kien + $att->diem_thuong }}đ</span>
+                                    @endif
+                                </div>
+                            </div>
+                        @empty
+                            <div style="text-align: center; color: var(--text-muted); margin: auto 0; padding: 3rem 0;">
+                                <i class="fa-solid fa-qrcode" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                                <p style="font-size: 0.85rem;">Bạn chưa thực hiện điểm danh sự kiện nào.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -402,40 +640,119 @@
         <div id="tab-claims" class="tab-content">
             <h2 style="margin-bottom: 1rem; font-weight: 700; font-size: 1.35rem;">Gửi yêu cầu cộng điểm minh chứng</h2>
             
-            <div class="glass-panel" style="padding: 1.5rem; max-width: 600px; margin: 0 auto;">
-                <form action="/student/claims" method="POST" enctype="multipart/form-data">
-                    @csrf
+            <div class="claims-grid">
+                <!-- Left: Claims Form -->
+                <div class="glass-panel" style="padding: 1.5rem;">
+                    <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.5rem;">
+                        <i class="fa-solid fa-paper-plane"></i> Tạo yêu cầu mới
+                    </h3>
                     
-                    <div class="form-group">
-                        <label for="claim-tieu-chi">Chọn tiêu chí đề xuất cộng điểm:</label>
-                        <select id="claim-tieu-chi" name="tieu_chi_id" class="form-control" style="background-color: var(--bg-dark);" required>
-                            <option value="">-- Chọn tiêu chí --</option>
-                            @foreach($criteria->where('cho_phep_sinh_vien_tu_khai', true) as $tc)
-                                <option value="{{ $tc->id }}">{{ $tc->ma_tieu_chi }} - {{ $tc->ten_tieu_chi }} (Tối đa: {{ $tc->diem_toi_da }}đ)</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <form action="/student/claims" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" name="ky_danh_gia_id" value="{{ $kyDanhGia->id }}">
+                        
+                        <div class="form-group">
+                            <label for="claim-tieu-chi">Chọn tiêu chí đề xuất cộng điểm:</label>
+                            <select id="claim-tieu-chi" name="tieu_chi_id" class="form-control" required>
+                                <option value="">-- Chọn tiêu chí --</option>
+                                @foreach($criteria->where('cho_phep_sinh_vien_tu_khai', true) as $tc)
+                                    <option value="{{ $tc->id }}">{{ $tc->ma_tieu_chi }} - {{ $tc->ten_tieu_chi }} (Tối đa: {{ $tc->diem_toi_da }}đ)</option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                    <div class="form-group">
-                        <label for="claim-score">Điểm đề nghị:</label>
-                        <input type="number" step="0.5" id="claim-score" name="diem_de_nghi" class="form-control" placeholder="Nhập số điểm cần cộng..." required>
-                    </div>
+                        <div class="form-group">
+                            <label for="claim-score">Điểm đề nghị:</label>
+                            <input type="number" step="0.5" id="claim-score" name="diem_de_nghi" class="form-control" placeholder="Nhập số điểm cần cộng..." required>
+                        </div>
 
-                    <div class="form-group">
-                        <label for="claim-desc">Giải trình minh chứng:</label>
-                        <textarea id="claim-desc" name="noi_dung_giai_trinh" class="form-control" rows="4" placeholder="Nhập lý do giải trình chi tiết về hoạt động..." required></textarea>
-                    </div>
+                        <div class="form-group">
+                            <label for="claim-desc">Giải trình minh chứng:</label>
+                            <textarea id="claim-desc" name="noi_dung_giai_trinh" class="form-control" rows="3" placeholder="Nhập lý do giải trình chi tiết về hoạt động..." required></textarea>
+                        </div>
 
-                    <div class="form-group">
-                        <label for="claim-files">Đính kèm tài liệu minh chứng (Hình ảnh/PDF):</label>
-                        <input type="file" id="claim-files" name="minh_chung_files[]" class="form-control" multiple required>
-                        <small style="color: var(--text-muted); display: block; margin-top: 0.25rem;">Bạn có thể chọn nhiều file cùng lúc. Định dạng: JPG, PNG, PDF tối đa 5MB.</small>
-                    </div>
+                        <div class="form-group">
+                            <label>Tài liệu minh chứng (Hình ảnh/PDF):</label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="claim-files" name="minh_chung_files[]" multiple required>
+                                <div id="upload-text" style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-cloud-arrow-up file-upload-icon"></i>
+                                    <div class="file-upload-text">Kéo thả hoặc <strong>chọn tệp minh chứng</strong> từ máy tính</div>
+                                    <small style="color: var(--text-muted); font-size: 0.75rem;">JPG, PNG, PDF tối đa 5MB</small>
+                                </div>
+                            </div>
+                        </div>
 
-                    <button type="submit" class="btn-custom btn-success" style="width: 100%; justify-content: center; margin-top: 1rem;">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Gửi yêu cầu cộng điểm
-                    </button>
-                </form>
+                        <button type="submit" class="btn-custom btn-success" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Gửi yêu cầu cộng điểm
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Claims History -->
+                <div class="glass-panel" style="padding: 1.5rem; height: 100%; min-height: 520px; display: flex; flex-direction: column;">
+                    <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border-dark); padding-bottom: 0.5rem;">
+                        <i class="fa-solid fa-folder-open"></i> Danh sách yêu cầu đã gửi
+                    </h3>
+                    
+                    <div class="history-list" style="flex: 1; overflow-y: auto; max-height: 470px; padding-right: 0.25rem;">
+                        @forelse($claims as $claim)
+                            <div class="history-card">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--secondary);">
+                                        {{ $claim->tieuChi->ma_tieu_chi }}
+                                    </div>
+                                    <span class="status-badge status-{{ $claim->trang_thai }}">
+                                        @if($claim->trang_thai === 'cho_lop_duyet')
+                                            Lớp trưởng duyệt
+                                        @elseif($claim->trang_thai === 'cho_covan_duyet')
+                                            Cố vấn duyệt
+                                        @elseif($claim->trang_thai === 'cho_pctsv_duyet')
+                                            CTSV duyệt
+                                        @elseif($claim->trang_thai === 'da_duyet')
+                                            Đã duyệt
+                                        @elseif($claim->trang_thai === 'da_tu_choi')
+                                            Từ chối
+                                        @else
+                                            {{ $claim->trang_thai }}
+                                        @endif
+                                    </span>
+                                </div>
+                                <h4 style="font-size: 0.9rem; font-weight: 600; line-height: 1.4; margin-bottom: 0.35rem;">
+                                    {{ $claim->tieuChi->ten_tieu_chi }}
+                                </h4>
+                                <p style="font-size: 0.8rem; color: var(--text-main); margin-bottom: 0.5rem; background: rgba(79, 70, 229, 0.03); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-dark); border-left: 4px solid var(--primary-light);">
+                                    {{ $claim->noi_dung_giai_trinh }}
+                                </p>
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.775rem; color: var(--text-muted);">
+                                    <div style="display: flex; gap: 0.75rem;">
+                                        <span><i class="fa-regular fa-clock"></i> {{ \Carbon\Carbon::parse($claim->ngay_gui)->format('d/m/Y') }}</span>
+                                        <span><i class="fa-solid fa-paperclip"></i> {{ count($claim->files) }} file đính kèm</span>
+                                    </div>
+                                    <div style="font-weight: 700; font-size: 0.875rem; color: var(--success);">
+                                        +{{ $claim->diem_de_nghi }} điểm
+                                    </div>
+                                </div>
+                                
+                                @if(count($claim->files) > 0)
+                                    <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-dark); display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                                        @foreach($claim->files as $file)
+                                            <a href="{{ $file->duong_dan_tep }}" target="_blank" class="btn-custom" style="padding: 0.2rem 0.5rem; font-size: 0.725rem; background: #ffffff; border: 1px solid var(--border-dark); border-radius: 4px; gap: 0.25rem; color: var(--text-main); text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+                                                <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                                                <span style="max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main);">{{ $file->ten_tep }}</span>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @empty
+                            <div style="text-align: center; color: var(--text-muted); margin: auto 0; padding: 3rem 0;">
+                                <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                                <p style="font-size: 0.85rem;">Bạn chưa gửi yêu cầu cộng điểm minh chứng nào.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -469,6 +786,23 @@
                 document.getElementById('location-status').innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color: var(--warning);"></i> Không thể lấy toạ độ GPS (Trình duyệt từ chối hoặc không được hỗ trợ).`;
             }
         );
+    }
+
+    // File selection listener for custom uploader
+    var fileInput = document.getElementById('claim-files');
+    var uploadText = document.getElementById('upload-text');
+    if (fileInput && uploadText) {
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                var fileNames = [];
+                for (var i = 0; i < this.files.length; i++) {
+                    fileNames.push(this.files[i].name);
+                }
+                uploadText.innerHTML = '<i class="fa-solid fa-file-circle-check" style="font-size: 2rem; color: var(--success);"></i><div class="file-upload-text">Đã chọn <strong>' + this.files.length + ' tệp</strong>:</div><div style="font-size: 0.75rem; color: var(--text-main); font-weight: 500; text-align: center; max-width: 100%; word-break: break-all; padding: 0 0.5rem;">' + fileNames.join(', ') + '</div>';
+            } else {
+                uploadText.innerHTML = '<i class="fa-solid fa-cloud-arrow-up file-upload-icon"></i><div class="file-upload-text">Kéo thả hoặc <strong>chọn tệp minh chứng</strong> từ máy tính</div><small style="color: var(--text-muted); font-size: 0.75rem;">JPG, PNG, PDF tối đa 5MB</small>';
+            }
+        });
     }
 </script>
 @endsection

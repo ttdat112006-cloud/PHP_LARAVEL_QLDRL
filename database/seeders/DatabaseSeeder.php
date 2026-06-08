@@ -20,7 +20,6 @@ class DatabaseSeeder extends Seeder
             ['ma_vai_tro' => 'phong_ctsv', 'ten_vai_tro' => 'Phong cong tac sinh vien', 'mo_ta' => 'Quan ly ky danh gia, tieu chi, tong duyet diem'],
             ['ma_vai_tro' => 'nhan_vien_khoa', 'ten_vai_tro' => 'Nhan vien khoa', 'mo_ta' => 'Quan ly su kien va ho tro duyet theo khoa'],
             ['ma_vai_tro' => 'giang_vien', 'ten_vai_tro' => 'Giang vien', 'mo_ta' => 'Nhan su giang day'],
-            ['ma_vai_tro' => 'co_van_hoc_tap', 'ten_vai_tro' => 'Co van hoc tap', 'mo_ta' => 'Duyet diem ren luyen cap co van'],
             ['ma_vai_tro' => 'sinh_vien', 'ten_vai_tro' => 'Sinh vien', 'mo_ta' => 'Xem tieu chi, tu danh gia, gui minh chung'],
             ['ma_vai_tro' => 'ban_can_su_lop', 'ten_vai_tro' => 'Ban can su lop', 'mo_ta' => 'Duyet cap lop cho sinh vien trong lop'],
             ['ma_vai_tro' => 'don_vi_to_chuc', 'ten_vai_tro' => 'Don vi to chuc', 'mo_ta' => 'Tao su kien, tao QR, duyet diem danh'],
