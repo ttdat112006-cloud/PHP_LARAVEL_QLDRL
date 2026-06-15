@@ -3,35 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Khoa extends Model
 {
-    use HasFactory;
-
     protected $table = 'khoa';
-    public $timestamps = false; // Disable default timestamps unless needed or handle custom
 
-    protected $fillable = [
-        'ma_khoa',
-        'ten_khoa',
-        'don_vi_id',
-        'trang_thai',
-    ];
+    protected $fillable = ['ma_khoa', 'ten_khoa', 'mo_ta', 'trang_thai'];
 
+    protected $casts = ['trang_thai' => 'boolean'];
 
-    public function donVi(): BelongsTo
+    public function lops(): HasMany
     {
-        return $this->belongsTo(DonVi::class, 'don_vi_id');
+        return $this->hasMany(Lop::class, 'khoa_id');
     }
 
-    public function nganhs(): HasMany
+    public function coVans(): HasMany
     {
-        return $this->hasMany(Nganh::class, 'khoa_id');
+        return $this->hasMany(CoVanHocTap::class, 'khoa_id');
     }
-    
+
+    public function sinhViens(): HasMany
+    {
+        return $this->hasMany(SinhVien::class, 'khoa_id');
+    }
 }

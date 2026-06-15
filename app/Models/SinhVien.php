@@ -3,35 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class SinhVien extends Model
 {
-    use HasFactory;
-
     protected $table = 'sinh_vien';
-    public $timestamps = false; // Disable default timestamps unless needed or handle custom
 
     protected $fillable = [
-        'nguoi_dung_id',
-        'lop_id',
-        'ma_sinh_vien',
-        'ho_ten',
-        'ngay_sinh',
-        'gioi_tinh',
-        'so_dien_thoai',
-        'dia_chi',
-        'trang_thai_hoc_tap',
+        'user_id', 'ma_sv', 'ho_ten', 'gioi_tinh',
+        'ngay_sinh', 'so_dien_thoai', 'dia_chi',
+        'lop_id', 'khoa_id', 'khoa_hoc_id', 'trang_thai',
     ];
 
+    protected $casts = [
+        'ngay_sinh' => 'date',
+        'trang_thai' => 'boolean',
+    ];
 
-    public function nguoiDung(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(NguoiDung::class, 'nguoi_dung_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function lop(): BelongsTo
@@ -39,19 +31,28 @@ class SinhVien extends Model
         return $this->belongsTo(Lop::class, 'lop_id');
     }
 
+    public function khoa(): BelongsTo
+    {
+        return $this->belongsTo(Khoa::class, 'khoa_id');
+    }
+
+    public function khoaHoc(): BelongsTo
+    {
+        return $this->belongsTo(KhoaHoc::class, 'khoa_hoc_id');
+    }
+
     public function phieuDanhGias(): HasMany
     {
-        return $this->hasMany(PhieuDanhGia::class, 'sinh_vien_id');
+        return $this->hasMany(PhieuDanhGia::class, 'sv_id');
     }
 
-    public function diemDanhSuKiens(): HasMany
+    public function khieuNais(): HasMany
     {
-        return $this->hasMany(DiemDanhSuKien::class, 'sinh_vien_id');
+        return $this->hasMany(KhieuNai::class, 'sv_id');
     }
 
-    public function sinhVienLopHocPhans(): HasMany
+    public function thanhVienClbs(): HasMany
     {
-        return $this->hasMany(SinhVienLopHocPhan::class, 'sinh_vien_id');
+        return $this->hasMany(ThanhVienClb::class, 'sv_id');
     }
-    
 }

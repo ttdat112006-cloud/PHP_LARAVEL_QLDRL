@@ -1,94 +1,168 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminSuKienController;
+use App\Http\Controllers\AdvisorController;
+use App\Http\Controllers\CobanFeatureController;
+use App\Http\Controllers\CtsvController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\TrungCapFeatureController;
 use App\Http\Controllers\WebAuthController;
-use App\Http\Controllers\WebViewController;
-use App\Http\Controllers\SuKienController;
-use App\Http\Controllers\MinhChungController;
-use App\Http\Controllers\StudentScoreController;
-use App\Http\Controllers\QrCheckinController;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
-// Redirect home to login/dashboard
+// ──────────────────────────────────────────────────────────
+// PUBLIC
+// ──────────────────────────────────────────────────────────
+
 Route::get('/', function () {
     if (Auth::check()) {
-        $user = Auth::user();
-        $roleCodes = $user->vaiTros->pluck('ma_vai_tro')->toArray();
-
-        if (in_array('admin_he_thong', $roleCodes) || in_array('phong_ctsv', $roleCodes)) {
-            return redirect('/pctsv');
-        } elseif (in_array('co_van_hoc_tap', $roleCodes)) {
-            return redirect('/advisor');
-        } elseif (in_array('ban_can_su_lop', $roleCodes)) {
-            return redirect('/monitor');
-        } elseif (in_array('sinh_vien', $roleCodes)) {
-            return redirect('/student');
-        } elseif (in_array('don_vi_to_chuc', $roleCodes)) {
-            return redirect('/btc');
-        }
+        return match (Auth::user()->role?->ma_role) {
+            'ADMIN' => redirect('/admin'),
+            'CTSV' => redirect('/ctsv'),
+            'CV' => redirect('/advisor'),
+            default => redirect('/student'),
+        };
     }
-    return redirect('/login');
+
+    return redirect()->route('login');
 });
 
-// Authentication
+// ──────────────────────────────────────────────────────────
+// AUTH
+// ──────────────────────────────────────────────────────────
+
 Route::get('/login', [WebAuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [WebAuthController::class, 'login']);
-Route::post('/logout', [WebAuthController::class, 'logout']);
+Route::post('/login', [WebAuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [WebAuthController::class, 'logout'])->name('logout');
 
-// Protected Web Routes
-Route::middleware('auth')->group(function () {
+// ──────────────────────────────────────────────────────────
+// ADMIN
+// ──────────────────────────────────────────────────────────
 
-    // Student Dashboard & Actions
-    Route::get('/student', [WebViewController::class, 'studentDashboard']);
-    Route::post('/student/events/{id}/register', [SuKienController::class, 'register']);
-    Route::post('/student/checkin', [QrCheckinController::class, 'checkin']);
-    Route::post('/student/claims', [MinhChungController::class, 'submitClaim']);
-    Route::get('/student/sync-scores', function () {
-        $user = Auth::user();
-        $sinhVien = $user->sinhVien;
-        $kyDanhGia = DB::table('ky_danh_gia')->first();
-        if ($sinhVien && $kyDanhGia) {
-            return app(StudentScoreController::class)->syncScores($sinhVien->id, $kyDanhGia->id);
-        }
-        return back()->withErrors(['message' => 'Không thể đồng bộ điểm.']);
-    });
-    Route::post('/student/evaluate/submit', function (\Illuminate\Http\Request $request) {
-        $user = Auth::user();
-        $sinhVien = $user->sinhVien;
-        $kyDanhGia = DB::table('ky_danh_gia')->first();
-        if ($sinhVien && $kyDanhGia) {
-            $phieu = App\Models\PhieuDanhGia::firstOrCreate(
-                ['sinh_vien_id' => $sinhVien->id, 'ky_danh_gia_id' => $kyDanhGia->id]
-            );
-            return app(StudentScoreController::class)->selfEvaluate($request, $phieu->id);
-        }
-        return back();
-    });
+Route::prefix('admin')->middleware(['auth', 'role:ADMIN'])->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
-    // Ban cán sự / Class Monitor Dashboard & Actions
-    Route::get('/monitor', [WebViewController::class, 'monitorDashboard']);
-    Route::post('/monitor/claims/{id}/approve', [MinhChungController::class, 'approveClaim']);
-    Route::post('/monitor/sheets/{sheetId}/approve', [StudentScoreController::class, 'classApprove']);
+    // Users
+    Route::get('/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::get('/users/create', [AdminController::class, 'createUser'])->name('admin.users.create');
+    Route::post('/users', [AdminController::class, 'storeUser'])->name('admin.users.store');
+    Route::get('/users/{id}/edit', [AdminController::class, 'editUser'])->name('admin.users.edit');
+    Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('admin.users.update');
+    Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
 
-    // Cố vấn học tập / Advisor Dashboard & Actions
-    Route::get('/advisor', [WebViewController::class, 'advisorDashboard']);
-    Route::post('/advisor/sheets/{sheetId}/approve', [StudentScoreController::class, 'advisorApprove']);
+    // Cơ cấu đào tạo
+    Route::get('/khoa', [AdminController::class, 'khoas'])->name('admin.khoa');
+    Route::post('/khoa', [AdminController::class, 'storeKhoa'])->name('admin.khoa.store');
+    Route::put('/khoa/{id}', [AdminController::class, 'updateKhoa'])->name('admin.khoa.update');
 
-    // Phòng CTSV Dashboard & Actions
-    Route::get('/pctsv', [WebViewController::class, 'pctsvDashboard']);
-    Route::post('/events/{id}/approve', [SuKienController::class, 'approve']);
-    Route::post('/pctsv/sheets/{sheetId}/approve', [StudentScoreController::class, 'pctsvApprove']);
+    Route::get('/lop', [AdminController::class, 'lops'])->name('admin.lop');
+    Route::post('/lop', [AdminController::class, 'storeLop'])->name('admin.lop.store');
 
-    // General Claims Approval
-    Route::post('/claims/{id}/approve', [MinhChungController::class, 'approveClaim']);
+    Route::get('/nam-hoc', [CobanFeatureController::class, 'namHocIndex'])->name('admin.nam_hoc');
+    Route::post('/nam-hoc', [CobanFeatureController::class, 'storeNamHoc'])->name('admin.nam_hoc.store');
+    Route::post('/hoc-ky', [CobanFeatureController::class, 'storeHocKy'])->name('admin.hoc_ky.store');
+    Route::get('/xep-loai', [TrungCapFeatureController::class, 'cauHinhXepLoaiIndex'])->name('admin.xep_loai');
+    Route::post('/xep-loai', [TrungCapFeatureController::class, 'storeCauHinhXepLoai'])->name('admin.xep_loai.store');
 
-    // BTC Dashboard & Actions
-    Route::get('/btc', [WebViewController::class, 'btcDashboard']);
-    Route::post('/btc/events', [SuKienController::class, 'store']);
-    Route::get('/events/{id}/qr', [QrCheckinController::class, 'generateQr']);
+    Route::get('/import-sinh-vien', [CobanFeatureController::class, 'importSinhVienIndex'])->name('admin.import_sv');
+    Route::post('/import-sinh-vien', [CobanFeatureController::class, 'importSinhVien'])->name('admin.import_sv.store');
 
-    // Shared detailed review page
-    Route::get('/sheets/{sheetId}/review', [WebViewController::class, 'reviewSheet']);
+    // Cố vấn + phân công
+    Route::get('/co-van', [AdminController::class, 'coVans'])->name('admin.co_van');
+    Route::post('/co-van', [AdminController::class, 'storeCoVan'])->name('admin.co_van.store');
+
+    Route::get('/phan-cong', [AdminController::class, 'phanCong'])->name('admin.phan_cong');
+    Route::post('/phan-cong', [AdminController::class, 'storePhanCong'])->name('admin.phan_cong.store');
+
+    // CLB
+    Route::get('/clb', [AdminController::class, 'clbs'])->name('admin.clb');
+    Route::post('/clb', [AdminController::class, 'storeClb'])->name('admin.clb.store');
+    Route::get('/su-kien', [AdminSuKienController::class, 'index'])->name('admin.su_kien');
+    Route::post('/su-kien', [AdminSuKienController::class, 'store'])->name('admin.su_kien.store');
+
+    // Tiêu chí
+    Route::get('/bo-tieu-chi', [AdminController::class, 'boTieuChis'])->name('admin.bo_tc');
+    Route::post('/bo-tieu-chi', [AdminController::class, 'storeBoTieuChi'])->name('admin.bo_tc.store');
+    Route::get('/tieu-chi', [AdminController::class, 'tieuChis'])->name('admin.tc');
+    Route::post('/tieu-chi', [AdminController::class, 'storeTieuChi'])->name('admin.tc.store');
+
+    // Quy tắc tính điểm
+    Route::get('/quy-tac', [AdminController::class, 'quyTacs'])->name('admin.quy_tac');
+    Route::post('/quy-tac', [AdminController::class, 'storeQuyTac'])->name('admin.quy_tac.store');
+
+    // Đợt đánh giá
+    Route::get('/dot-danh-gia', [AdminController::class, 'dotDanhGias'])->name('admin.dot');
+    Route::post('/dot-danh-gia', [AdminController::class, 'storeDotDanhGia'])->name('admin.dot.store');
+
+    // Bộ phận
+    Route::get('/bo-phan', [AdminController::class, 'boPhan'])->name('admin.bo_phan');
+    Route::post('/bo-phan', [AdminController::class, 'storeBoPhan'])->name('admin.bo_phan.store');
+    Route::post('/bo-phan/gan-user', [AdminController::class, 'ganUserBoPhan'])->name('admin.bo_phan.gan_user');
+
+    // Thông báo
+    Route::get('/thong-bao', [AdminController::class, 'thongBaos'])->name('admin.thong_bao');
+    Route::post('/thong-bao', [AdminController::class, 'storeThongBao'])->name('admin.thong_bao.store');
+
+    // Nhật ký hệ thống
+    Route::get('/nhat-ky', [AdminController::class, 'nhatKy'])->name('admin.nhat_ky');
 });
 
+// ──────────────────────────────────────────────────────────
+// CTSV
+// ──────────────────────────────────────────────────────────
+
+Route::prefix('ctsv')->middleware(['auth', 'role:CTSV,ADMIN'])->group(function () {
+    Route::get('/', [CtsvController::class, 'dashboard'])->name('ctsv.dashboard');
+
+    // Đợt đánh giá
+    Route::get('/dot', [CtsvController::class, 'dotIndex'])->name('ctsv.dot');
+    Route::post('/dot/{id}/toggle', [CtsvController::class, 'toggleDot'])->name('ctsv.dot.toggle');
+    Route::post('/dot/{id}/gia-han', [CtsvController::class, 'giaHan'])->name('ctsv.dot.gia_han');
+    Route::post('/dot/{id}/khoa-ket-qua', [CtsvController::class, 'khoaKetQua'])->name('ctsv.dot.khoa');
+
+    // Phiếu đánh giá
+    Route::get('/phieu', [CtsvController::class, 'phieuIndex'])->name('ctsv.phieu');
+    Route::get('/phieu/{id}', [CtsvController::class, 'phieuShow'])->name('ctsv.phieu.show');
+    Route::post('/phieu/{id}/duyet', [CtsvController::class, 'duyet'])->name('ctsv.phieu.duyet');
+    Route::post('/phieu/{id}/khoa', [TrungCapFeatureController::class, 'khoaPhieu'])->name('ctsv.phieu.khoa');
+    Route::post('/phieu/{id}/mo-khoa', [TrungCapFeatureController::class, 'moKhoaPhieu'])->name('ctsv.phieu.mo_khoa');
+
+    // Minh chứng
+    Route::get('/minh-chung', [CtsvController::class, 'minhChungIndex'])->name('ctsv.mc');
+    Route::post('/minh-chung/{id}/duyet', [CtsvController::class, 'duyetMinhChung'])->name('ctsv.mc.duyet');
+
+    // Khiếu nại
+    Route::get('/khieu-nai', [CtsvController::class, 'khieuNaiIndex'])->name('ctsv.kn');
+    Route::post('/khieu-nai/{id}', [CtsvController::class, 'xuLyKhieuNai'])->name('ctsv.kn.xu_ly');
+    Route::get('/khieu-nai-thoi-gian', [TrungCapFeatureController::class, 'thoiGianKhieuNaiIndex'])->name('ctsv.kn.thoi_gian');
+    Route::post('/khieu-nai-thoi-gian', [TrungCapFeatureController::class, 'storeThoiGianKhieuNai'])->name('ctsv.kn.thoi_gian.store');
+
+    // Báo cáo
+    Route::get('/bao-cao', [CtsvController::class, 'baoCao'])->name('ctsv.bao_cao');
+    Route::get('/bao-cao/export', [CobanFeatureController::class, 'exportBaoCao'])->name('ctsv.bao_cao.export');
+});
+
+// ──────────────────────────────────────────────────────────
+// CỐ VẤN HỌC TẬP (ADVISOR)
+// ──────────────────────────────────────────────────────────
+
+Route::prefix('advisor')->middleware(['auth', 'role:CV,CTSV,ADMIN'])->group(function () {
+    Route::get('/', [AdvisorController::class, 'dashboard'])->name('advisor.dashboard');
+    Route::get('/phieu/{id}', [AdvisorController::class, 'phieuShow'])->name('advisor.phieu.show');
+    Route::post('/phieu/{id}/bcs-xac-nhan', [TrungCapFeatureController::class, 'banCanSuXacNhan'])->name('advisor.phieu.bcs');
+    Route::post('/phieu/{id}/duyet', [AdvisorController::class, 'duyet'])->name('advisor.phieu.duyet');
+    Route::get('/khieu-nai', [AdvisorController::class, 'khieuNaiIndex'])->name('advisor.kn');
+});
+
+// ──────────────────────────────────────────────────────────
+// SINH VIÊN
+// ──────────────────────────────────────────────────────────
+
+Route::prefix('student')->middleware(['auth', 'role:SV,CV,CTSV,ADMIN'])->group(function () {
+    Route::get('/', [StudentController::class, 'dashboard'])->name('student.dashboard');
+    Route::post('/self-evaluate', [StudentController::class, 'selfEvaluate'])->name('student.evaluate');
+    Route::post('/nop-phieu', [StudentController::class, 'nopPhieu'])->name('student.nop');
+    Route::post('/minh-chung', [StudentController::class, 'uploadMinhChung'])->name('student.mc');
+    Route::post('/khieu-nai', [StudentController::class, 'guiKhieuNai'])->name('student.kn');
+});

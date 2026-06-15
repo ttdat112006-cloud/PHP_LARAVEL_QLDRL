@@ -2,66 +2,96 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\NguoiDung;
+use App\Models\NhatKyHeThong;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class WebAuthController extends Controller
 {
     public function showLogin()
     {
         if (Auth::check()) {
-            return $this->redirectUser();
+            return $this->redirectByRole(Auth::user());
         }
+
         return view('auth.login');
     }
 
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'username' => 'required|string',
+            'password' => 'required|string',
         ]);
 
-        $user = NguoiDung::where('email', $credentials['email'])->first();
+        // Cho phép đăng nhập bằng username hoặc email
+        $field = filter_var($credentials['username'], FILTER_VALIDATE_EMAIL)
+            ? 'email'
+            : 'username';
 
-        if ($user && Hash::check($credentials['password'], $user->mat_khau_hash)) {
-            Auth::login($user, $request->has('remember'));
+        if (Auth::attempt([$field => $credentials['username'], 'password' => $credentials['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return $this->redirectUser();
+
+            $user = Auth::user();
+
+            // Kiểm tra tài khoản có bị khóa không
+            if (! $user->trang_thai) {
+                Auth::logout();
+
+                return back()->withErrors(['username' => 'Tài khoản của bạn đã bị khóa.']);
+            }
+
+            // Cập nhật last_login
+            $user->update(['last_login' => now()]);
+
+            // Ghi nhật ký
+            NhatKyHeThong::create([
+                'user_id' => $user->id,
+                'hanh_dong' => 'LOGIN',
+                'module' => 'AUTH',
+                'mo_ta' => 'Đăng nhập thành công',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return $this->redirectByRole($user);
         }
 
         return back()->withErrors([
-            'email' => 'Thông tin đăng nhập không chính xác hoặc tài khoản không tồn tại.',
-        ])->onlyInput('email');
+            'username' => 'Tên đăng nhập hoặc mật khẩu không đúng.',
+        ])->onlyInput('username');
     }
 
     public function logout(Request $request)
     {
+        $user = Auth::user();
+
+        if ($user) {
+            NhatKyHeThong::create([
+                'user_id' => $user->id,
+                'hanh_dong' => 'LOGOUT',
+                'module' => 'AUTH',
+                'mo_ta' => 'Đăng xuất',
+                'ip_address' => $request->ip(),
+            ]);
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/login');
+
+        return redirect()->route('login');
     }
 
-    protected function redirectUser()
+    /** Redirect đúng dashboard theo role */
+    private function redirectByRole($user)
     {
-        $user = Auth::user();
-        $roleCodes = $user->vaiTros->pluck('ma_vai_tro')->toArray();
-
-        if (in_array('admin_he_thong', $roleCodes) || in_array('phong_ctsv', $roleCodes)) {
-            return redirect('/pctsv');
-        } elseif (in_array('co_van_hoc_tap', $roleCodes)) {
-            return redirect('/advisor');
-        } elseif (in_array('ban_can_su_lop', $roleCodes)) {
-            return redirect('/monitor');
-        } elseif (in_array('sinh_vien', $roleCodes)) {
-            return redirect('/student');
-        } elseif (in_array('don_vi_to_chuc', $roleCodes)) {
-            return redirect('/btc');
-        }
-
-        return redirect('/');
+        return match ($user->role?->ma_role) {
+            'ADMIN' => redirect('/admin'),
+            'CTSV' => redirect('/ctsv'),
+            'CV' => redirect('/advisor'),
+            'SV' => redirect('/student'),
+            default => redirect('/student'),
+        };
     }
 }

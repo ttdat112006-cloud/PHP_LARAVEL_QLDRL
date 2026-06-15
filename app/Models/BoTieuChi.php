@@ -3,42 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class BoTieuChi extends Model
 {
-    use HasFactory;
-
     protected $table = 'bo_tieu_chi';
-    public $timestamps = false; // Disable default timestamps unless needed or handle custom
 
-    protected $fillable = [
-        'nam_hoc_id',
-        'ten_bo_tieu_chi',
-        'mo_ta',
-        'phien_ban',
-        'trang_thai',
-        'nguoi_tao_id',
-    ];
+    protected $fillable = ['ma_btc', 'ten_btc', 'mo_ta', 'thu_tu', 'trang_thai'];
 
-
-    public function namHoc(): BelongsTo
-    {
-        return $this->belongsTo(NamHoc::class, 'nam_hoc_id');
-    }
-
-    public function nguoiTao(): BelongsTo
-    {
-        return $this->belongsTo(NguoiDung::class, 'nguoi_tao_id');
-    }
+    protected $casts = ['trang_thai' => 'boolean'];
 
     public function tieuChis(): HasMany
     {
-        return $this->hasMany(TieuChi::class, 'bo_tieu_chi_id');
+        return $this->hasMany(TieuChi::class, 'bo_tc_id')->orderBy('thu_tu');
     }
-    
 }

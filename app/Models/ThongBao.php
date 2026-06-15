@@ -3,32 +3,46 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ThongBao extends Model
 {
-    use HasFactory;
-
     protected $table = 'thong_bao';
-    public $timestamps = false; // Disable default timestamps unless needed or handle custom
 
     protected $fillable = [
-        'tieu_de',
-        'noi_dung',
-        'nguoi_tao_id',
-        'loai_thong_bao',
-        'thoi_gian_gui',
-        'trang_thai',
+        'tieu_de', 'noi_dung', 'loai', 'dot_id', 'phieu_id', 'khieu_nai_id', 'muc_do',
+        'doi_tuong_nhan', 'khoa_id', 'lop_id',
+        'role_nhan', 'gui_boi', 'ngay_gui', 'tu_dong',
     ];
 
+    protected $casts = [
+        'ngay_gui' => 'datetime',
+        'tu_dong' => 'boolean',
+    ];
 
-    public function nguoiTao(): BelongsTo
+    public function guiBoi(): BelongsTo
     {
-        return $this->belongsTo(NguoiDung::class, 'nguoi_tao_id');
+        return $this->belongsTo(User::class, 'gui_boi');
     }
-    
+
+    public function daDoc(): HasMany
+    {
+        return $this->hasMany(ThongBaoDaDoc::class, 'tb_id');
+    }
+
+    public function dot(): BelongsTo
+    {
+        return $this->belongsTo(DotDanhGia::class, 'dot_id');
+    }
+
+    public function phieu(): BelongsTo
+    {
+        return $this->belongsTo(PhieuDanhGia::class, 'phieu_id');
+    }
+
+    public function khieuNai(): BelongsTo
+    {
+        return $this->belongsTo(KhieuNai::class, 'khieu_nai_id');
+    }
 }

@@ -1,0 +1,194 @@
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Sơ đồ ERD hệ thống quản lý điểm rèn luyện sinh viên</h2>
+<style>
+#erd { width: 100%; overflow-x: auto; }
+#erd svg { min-width: 600px; }
+#erd svg.erDiagram .divider path { stroke-opacity: 0.5; }
+#erd svg.erDiagram .row-rect-odd path,
+#erd svg.erDiagram .row-rect-odd rect,
+#erd svg.erDiagram .row-rect-even path,
+#erd svg.erDiagram .row-rect-even rect { stroke: none !important; }
+</style>
+<div id="erd"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Anthropic Sans", sans-serif',
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '13px',
+    fontFamily: '"Anthropic Sans", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+    primaryColor: dark ? '#2d2b3d' : '#EEEDFE',
+    primaryBorderColor: dark ? '#534AB7' : '#534AB7',
+    primaryTextColor: dark ? '#c2c0b6' : '#26215C',
+    secondaryColor: dark ? '#1a2e38' : '#E1F5EE',
+    tertiaryColor: dark ? '#2e2419' : '#FAEEDA',
+  },
+});
+const diagram = `erDiagram
+  NGUOI_DUNG {
+    int id PK
+    string ho_ten
+    string email
+    string mat_khau
+    string so_dien_thoai
+    string vai_tro
+    int lop_id FK
+    int khoa_id FK
+    boolean kich_hoat
+    datetime tao_luc
+  }
+
+  LOP {
+    int id PK
+    string ten_lop
+    string ma_lop
+    int khoa_id FK
+    int giao_vien_id FK
+    string nien_khoa
+    boolean kich_hoat
+  }
+
+  KHOA {
+    int id PK
+    string ten_khoa
+    string ma_khoa
+  }
+
+  HOC_KY {
+    int id PK
+    string ten_hoc_ky
+    int nam_hoc
+    int ky_hoc
+    date bat_dau
+    date ket_thuc
+    string trang_thai
+  }
+
+  TIEU_CHI {
+    int id PK
+    string ten_tieu_chi
+    string mo_ta
+    int diem_toi_da
+    int diem_toi_thieu
+    string nhom_tieu_chi
+    boolean kich_hoat
+  }
+
+  PHIEU_CHAM_DIEM {
+    int id PK
+    int sinh_vien_id FK
+    int hoc_ky_id FK
+    int lop_id FK
+    float diem_tu_danh_gia
+    float diem_bcs_cham
+    float diem_gv_xac_nhan
+    float diem_cuoi_cung
+    string xep_loai
+    string trang_thai
+    datetime cap_nhat_luc
+  }
+
+  CHI_TIET_DIEM {
+    int id PK
+    int phieu_id FK
+    int tieu_chi_id FK
+    float diem_sv
+    float diem_bcs
+    float diem_gv
+    string ghi_chu
+  }
+
+  MINH_CHUNG {
+    int id PK
+    int sinh_vien_id FK
+    int tieu_chi_id FK
+    int hoc_ky_id FK
+    string ten_file
+    string duong_dan
+    string mo_ta
+    string trang_thai
+    datetime nop_luc
+  }
+
+  KHIEU_NAI {
+    int id PK
+    int sinh_vien_id FK
+    int phieu_id FK
+    string noi_dung
+    string trang_thai
+    string ket_qua_xu_ly
+    int nguoi_xu_ly_id FK
+    datetime tao_luc
+    datetime xu_ly_luc
+  }
+
+  THONG_BAO {
+    int id PK
+    int nguoi_gui_id FK
+    string tieu_de
+    string noi_dung
+    string doi_tuong
+    int lop_id FK
+    datetime gui_luc
+  }
+
+  NHAT_KY {
+    int id PK
+    int nguoi_dung_id FK
+    string hanh_dong
+    string bang_lien_quan
+    int ban_ghi_id
+    string mo_ta
+    datetime thuc_hien_luc
+  }
+
+  NGUOI_DUNG ||--o{ PHIEU_CHAM_DIEM : "sinh viên có"
+  NGUOI_DUNG ||--o{ MINH_CHUNG : "nộp"
+  NGUOI_DUNG ||--o{ KHIEU_NAI : "gửi"
+  NGUOI_DUNG ||--o{ NHAT_KY : "tạo"
+  NGUOI_DUNG }o--|| LOP : "thuộc"
+  NGUOI_DUNG }o--|| KHOA : "thuộc"
+  LOP }o--|| KHOA : "thuộc"
+  LOP ||--o{ PHIEU_CHAM_DIEM : "có phiếu"
+  HOC_KY ||--o{ PHIEU_CHAM_DIEM : "trong"
+  HOC_KY ||--o{ MINH_CHUNG : "thuộc"
+  PHIEU_CHAM_DIEM ||--o{ CHI_TIET_DIEM : "gồm"
+  PHIEU_CHAM_DIEM ||--o{ KHIEU_NAI : "bị khiếu nại"
+  TIEU_CHI ||--o{ CHI_TIET_DIEM : "áp dụng"
+  TIEU_CHI ||--o{ MINH_CHUNG : "liên quan"
+  NGUOI_DUNG ||--o{ THONG_BAO : "gửi"
+  LOP ||--o{ THONG_BAO : "nhận"
+`;
+const { svg } = await mermaid.render('erd-svg', diagram);
+document.getElementById('erd').innerHTML = svg;
+
+document.querySelectorAll('#erd svg.erDiagram .node').forEach(node => {
+  const firstPath = node.querySelector('path[d]');
+  if (!firstPath) return;
+  const d = firstPath.getAttribute('d');
+  const nums = d.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 8) return;
+  const xs = [nums[0], nums[2], nums[4], nums[6]];
+  const ys = [nums[1], nums[3], nums[5], nums[7]];
+  const x = Math.min(...xs), y = Math.min(...ys);
+  const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  rect.setAttribute('rx', '8');
+  for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+    if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+  }
+  firstPath.replaceWith(rect);
+});
+document.querySelectorAll('#erd svg.erDiagram .row-rect-odd path, #erd svg.erDiagram .row-rect-even path').forEach(p => {
+  p.setAttribute('stroke', 'none');
+});
+</script>

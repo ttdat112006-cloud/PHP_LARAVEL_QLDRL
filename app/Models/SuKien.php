@@ -3,80 +3,55 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class SuKien extends Model
 {
-    use HasFactory;
-
     protected $table = 'su_kien';
-    public $timestamps = false; // Disable default timestamps unless needed or handle custom
 
     protected $fillable = [
-        'ky_danh_gia_id',
-        'don_vi_to_chuc_id',
-        'tieu_chi_id',
-        'ten_su_kien',
-        'mo_ta',
-        'loai_su_kien',
-        'cap_su_kien',
-        'diem_du_kien',
-        'thoi_gian_bat_dau',
-        'thoi_gian_ket_thuc',
-        'dia_diem',
-        'yeu_cau_dang_ky_truoc',
-        'trang_thai',
-        'trang_thai_duyet',
-        'nguoi_duyet_id',
-        'ly_do_tu_choi',
-        'doi_tuong_loc',
-        'nguoi_tao_id',
+        'ma_sk', 'ten_sk', 'mo_ta', 'ngay_to_chuc',
+        'dia_diem', 'so_luong_tham_gia',
+        'clb_id', 'khoa_id', 'trang_thai', 'created_by',
     ];
-
 
     protected $casts = [
-        'doi_tuong_loc' => 'array',
-        'thoi_gian_bat_dau' => 'datetime',
-        'thoi_gian_ket_thuc' => 'datetime'
+        'ngay_to_chuc' => 'datetime',
     ];
 
-    public function kyDanhGia(): BelongsTo
+    public function clb(): BelongsTo
     {
-        return $this->belongsTo(KyDanhGia::class, 'ky_danh_gia_id');
+        return $this->belongsTo(CauLacBo::class, 'clb_id');
     }
 
-    public function donViToChuc(): BelongsTo
+    public function khoa(): BelongsTo
     {
-        return $this->belongsTo(DonVi::class, 'don_vi_to_chuc_id');
+        return $this->belongsTo(Khoa::class, 'khoa_id');
     }
 
-    public function tieuChi(): BelongsTo
+    public function createdBy(): BelongsTo
     {
-        return $this->belongsTo(TieuChi::class, 'tieu_chi_id');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function nguoiTao(): BelongsTo
+    public function thamGias(): HasMany
     {
-        return $this->belongsTo(NguoiDung::class, 'nguoi_tao_id');
+        return $this->hasMany(ThamGiaSuKien::class, 'sk_id');
     }
 
-    public function nguoiDuyet(): BelongsTo
+    public function doiTuongs(): HasMany
     {
-        return $this->belongsTo(NguoiDung::class, 'nguoi_duyet_id');
+        return $this->hasMany(SuKienDoiTuong::class, 'sk_id');
     }
 
-    public function dangKys(): HasMany
+    public function donViToChucs(): HasMany
     {
-        return $this->hasMany(DangKySuKien::class, 'su_kien_id');
+        return $this->hasMany(SuKienDonViToChuc::class, 'sk_id');
     }
 
-    public function diemDanhs(): HasMany
+    public function phanCongs(): HasMany
     {
-        return $this->hasMany(DiemDanhSuKien::class, 'su_kien_id');
+        return $this->hasMany(PhanCongXuLySuKien::class, 'sk_id');
     }
-    
 }

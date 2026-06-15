@@ -160,8 +160,8 @@
             @csrf
             
             <div class="form-group">
-                <label for="email">Tên đăng nhập (Email)</label>
-                <input type="email" id="email" name="email" class="form-control" placeholder="example@itc.edu.vn" required value="{{ old('email') }}">
+                <label for="username">Tên đăng nhập (Username hoặc Email)</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Nhập tên đăng nhập hoặc email..." required value="{{ old('username') }}">
             </div>
 
             <div class="form-group">
@@ -184,10 +184,10 @@
         <div class="credential-hint">
             <h4>💡 Tài khoản demo thử nghiệm:</h4>
             <ul>
-                <li onclick="fillCred('sinhvien@itc.edu.vn')">Sinh viên: <span>sinhvien@itc.edu.vn</span> (Mật khẩu: password)</li>
-                <li onclick="fillCred('bancansu@itc.edu.vn')">Lớp trưởng: <span>bancansu@itc.edu.vn</span> (Mật khẩu: password)</li>
-                <li onclick="fillCred('covan@itc.edu.vn')">Cố vấn: <span>covan@itc.edu.vn</span> (Mật khẩu: password)</li>
-                <li onclick="fillCred('pctsv@itc.edu.vn')">Phòng CTSV: <span>pctsv@itc.edu.vn</span> (Mật khẩu: password)</li>
+                <li onclick="fillCred('admin', 'Admin@123')">Admin: <span>admin</span> (Mật khẩu: Admin@123)</li>
+                <li onclick="fillCred('ctsv01', 'Ctsv@123')">Phòng CTSV: <span>ctsv01</span> (Mật khẩu: Ctsv@123)</li>
+                <li onclick="fillCred('cv01', 'Covan@123')">Cố vấn: <span>cv01</span> (Mật khẩu: Covan@123)</li>
+                <li onclick="fillCred('22110001', 'Sinhvien@123')">Sinh viên: <span>22110001</span> (Mật khẩu: Sinhvien@123)</li>
             </ul>
         </div>
     </div>
@@ -196,9 +196,9 @@
 
 @section('scripts')
 <script>
-    function fillCred(email) {
-        document.getElementById('email').value = email;
-        document.getElementById('password').value = 'password';
+    function fillCred(username, password) {
+        document.getElementById('username').value = username;
+        document.getElementById('password').value = password;
     }
 </script>
 @endsection
