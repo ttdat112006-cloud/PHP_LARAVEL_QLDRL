@@ -18,7 +18,7 @@ class PhieuDanhGia extends Model
         'ban_can_su_id', 'co_van_duyet_id', 'ctsv_chot_id',
         'ngay_bcs_xac_nhan', 'ngay_co_van_duyet', 'ngay_ctsv_chot',
         'khoa_luc', 'khoa_boi', 'mo_khoa_luc', 'mo_khoa_boi',
-        'ly_do_mo_khoa', 'xep_loai_tu_dong',
+        'ly_do_mo_khoa', 'ly_do_tra_ve', 'han_bo_sung_phieu', 'tra_ve_boi', 'tra_ve_luc', 'xep_loai_tu_dong',
         'ngay_nop', 'ngay_cv_duyet', 'ngay_ctsv_duyet',
         'cv_duyet_boi', 'ctsv_duyet_boi',
         'ghi_chu_sv', 'ghi_chu_cv', 'ghi_chu_ctsv',
@@ -33,6 +33,8 @@ class PhieuDanhGia extends Model
         'ngay_ctsv_chot' => 'datetime',
         'khoa_luc' => 'datetime',
         'mo_khoa_luc' => 'datetime',
+        'han_bo_sung_phieu' => 'datetime',
+        'tra_ve_luc' => 'datetime',
         'da_khoa' => 'boolean',
     ];
 
@@ -46,6 +48,51 @@ class PhieuDanhGia extends Model
     const TRANG_THAI_CTSV_DUYET = 'CTSV đã duyệt';
 
     const TRANG_THAI_DA_KHOA = 'Đã khóa';
+
+    const QUY_TRINH_TAM_TINH = 'Tạm tính';
+
+    const QUY_TRINH_CHO_BCS_DUYET = 'Chờ ban cán sự duyệt';
+
+    const QUY_TRINH_CHO_CV_DUYET = 'Chờ cố vấn duyệt';
+
+    const QUY_TRINH_CHO_CTSV_DUYET = 'Chờ CTSV duyệt';
+
+    const QUY_TRINH_CHINH_THUC = 'Chính thức';
+
+    const QUY_TRINH_DA_KHOA = 'Đã khóa';
+
+    const QUY_TRINH_TRA_VE_CHINH_SUA = 'Trả về chỉnh sửa';
+
+    public function isLocked(): bool
+    {
+        return (bool) $this->da_khoa || $this->trang_thai === self::TRANG_THAI_DA_KHOA;
+    }
+
+    public function choBanCanSuDuyet(): bool
+    {
+        return $this->trang_thai === self::TRANG_THAI_DA_NOP
+            && in_array($this->trang_thai_quy_trinh, [
+                self::QUY_TRINH_CHO_BCS_DUYET,
+                'Sinh viên đã nộp',
+                null,
+            ], true);
+    }
+
+    public function choCoVanDuyet(): bool
+    {
+        return $this->trang_thai === self::TRANG_THAI_DA_NOP
+            && in_array($this->trang_thai_quy_trinh, [
+                self::QUY_TRINH_CHO_CV_DUYET,
+                'Ban cán sự đã xác nhận',
+                null,
+            ], true);
+    }
+
+    public function choCtsvDuyet(): bool
+    {
+        return $this->trang_thai === self::TRANG_THAI_CV_DUYET
+            || $this->trang_thai_quy_trinh === self::QUY_TRINH_CHO_CTSV_DUYET;
+    }
 
     public function dot(): BelongsTo
     {

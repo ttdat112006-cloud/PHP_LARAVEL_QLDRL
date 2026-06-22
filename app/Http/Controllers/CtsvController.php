@@ -16,6 +16,7 @@ use App\Models\MinhChung;
 use App\Models\MoDongDot;
 use App\Models\PhieuDanhGia;
 use App\Models\ThongBao;
+use App\Models\User;
 use App\Services\PhieuDanhGiaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,9 +36,9 @@ class CtsvController extends Controller
 
         $stats = [
             'tong_phieu' => PhieuDanhGia::count(),
-            'cho_cv_duyet' => PhieuDanhGia::where('trang_thai', 'Đã nộp')->count(),
-            'cho_ctsv_duyet' => PhieuDanhGia::where('trang_thai', 'CV đã duyệt')->count(),
-            'da_khoa' => PhieuDanhGia::where('trang_thai', 'Đã khóa')->count(),
+            'cho_cv_duyet' => PhieuDanhGia::where('trang_thai', PhieuDanhGia::TRANG_THAI_DA_NOP)->count(),
+            'cho_ctsv_duyet' => PhieuDanhGia::where('trang_thai', PhieuDanhGia::TRANG_THAI_CV_DUYET)->count(),
+            'da_khoa' => PhieuDanhGia::where('trang_thai', PhieuDanhGia::TRANG_THAI_DA_KHOA)->count(),
             'mc_cho_duyet' => MinhChung::where('trang_thai', 'Chờ duyệt')->count(),
             'kn_cho_xu_ly' => KhieuNai::where('trang_thai', 'Chờ xử lý')->count(),
         ];
@@ -120,7 +121,13 @@ class CtsvController extends Controller
 
         $phieus = $query->latest()->paginate(20)->withQueryString();
         $dots = DotDanhGia::latest()->get();
-        $statuses = ['Chưa nộp', 'Đã nộp', 'CV đã duyệt', 'CTSV đã duyệt', 'Đã khóa'];
+        $statuses = [
+            PhieuDanhGia::TRANG_THAI_CHUA_NOP,
+            PhieuDanhGia::TRANG_THAI_DA_NOP,
+            PhieuDanhGia::TRANG_THAI_CV_DUYET,
+            PhieuDanhGia::TRANG_THAI_CTSV_DUYET,
+            PhieuDanhGia::TRANG_THAI_DA_KHOA,
+        ];
 
         return view('ctsv.phieu.index', compact('phieus', 'dots', 'statuses'));
     }
@@ -144,8 +151,15 @@ class CtsvController extends Controller
     {
         $phieu = PhieuDanhGia::with('dot.quyTac', 'dot.hocKy.namHoc')->findOrFail($id);
 
-        if ($phieu->trang_thai !== 'CV đã duyệt') {
+        if (! $phieu->choCtsvDuyet()) {
             return back()->withErrors(['msg' => 'Phiếu chưa được cố vấn duyệt.']);
+        }
+
+        $hasPendingItems = $phieu->minhChungs()->whereIn('trang_thai_xu_ly', ['Chờ duyệt', 'Cần bổ sung'])->exists()
+            || $phieu->khieuNais()->whereIn('trang_thai', ['Chờ xử lý', 'Đang xử lý'])->exists()
+            || DB::table('su_kien_diem_cong_sinh_vien')->where('phieu_id', $phieu->id)->where('trang_thai', 'Chờ CTSV duyệt')->exists();
+        if ($hasPendingItems) {
+            return back()->withErrors(['msg' => 'Phiếu còn minh chứng, khiếu nại hoặc điểm sự kiện chưa xử lý xong.']);
         }
 
         $request->validate(['ghi_chu_ctsv' => 'nullable|string|max:2000']);
@@ -180,8 +194,8 @@ class CtsvController extends Controller
                 'tong_diem_cuoi' => $total,
                 'xep_loai' => $xepLoai,
                 'xep_loai_tu_dong' => $xepLoaiTuDong,
-                'trang_thai' => 'CTSV đã duyệt',
-                'trang_thai_quy_trinh' => 'CTSV đã chốt',
+                'trang_thai' => PhieuDanhGia::TRANG_THAI_CTSV_DUYET,
+                'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_CHINH_THUC,
                 'ngay_ctsv_duyet' => now(),
                 'ngay_ctsv_chot' => now(),
                 'ctsv_duyet_boi' => Auth::id(),
@@ -211,6 +225,39 @@ class CtsvController extends Controller
         return back()->with('success', 'Đã duyệt và chốt điểm phiếu rèn luyện.');
     }
 
+    public function traVePhieu(Request $request, int $id)
+    {
+        $phieu = PhieuDanhGia::findOrFail($id);
+
+        if ($phieu->isLocked() || ! $phieu->choCtsvDuyet()) {
+            return back()->withErrors(['msg' => 'Phiếu không ở trạng thái CTSV có thể trả về.']);
+        }
+
+        $data = $request->validate([
+            'ly_do_tra_ve' => 'required|string|max:2000',
+            'han_bo_sung_phieu' => 'required|date|after:now',
+        ]);
+
+        $phieu->update([
+            'trang_thai' => PhieuDanhGia::TRANG_THAI_DA_NOP,
+            'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_CHO_CV_DUYET,
+            'ly_do_tra_ve' => $data['ly_do_tra_ve'],
+            'han_bo_sung_phieu' => $data['han_bo_sung_phieu'],
+            'tra_ve_boi' => Auth::id(),
+            'tra_ve_luc' => now(),
+        ]);
+
+        LichSuDuyetPhieu::create([
+            'phieu_id' => $phieu->id,
+            'nguoi_duyet_id' => Auth::id(),
+            'cap_duyet' => 'CTSV',
+            'hanh_dong' => 'Trả về cố vấn',
+            'ghi_chu' => $data['ly_do_tra_ve'],
+        ]);
+
+        return back()->with('success', 'Đã trả phiếu về cố vấn để rà soát lại.');
+    }
+
     public function khoaKetQua(Request $request, int $dotId)
     {
         $request->validate([
@@ -222,7 +269,7 @@ class CtsvController extends Controller
 
         // Khóa toàn bộ phiếu đã duyệt CTSV
         $query = PhieuDanhGia::where('dot_id', $dotId)
-            ->where('trang_thai', 'CTSV đã duyệt');
+            ->where('trang_thai', PhieuDanhGia::TRANG_THAI_CTSV_DUYET);
 
         if ($request->doi_tuong === 'Khoa' && $request->khoa_id) {
             $query->whereHas('sinhVien', fn ($q) => $q->where('khoa_id', $request->khoa_id));
@@ -230,9 +277,29 @@ class CtsvController extends Controller
             $query->whereHas('sinhVien', fn ($q) => $q->where('lop_id', $request->lop_id));
         }
 
+        $sheetIds = (clone $query)->pluck('id');
+        if ($sheetIds->isEmpty()) {
+            return back()->withErrors(['msg' => 'Không có phiếu đã được CTSV duyệt trong phạm vi để khóa.']);
+        }
+
+        $pendingEvidence = MinhChung::whereIn('phieu_id', $sheetIds)
+            ->whereIn('trang_thai_xu_ly', ['Chờ duyệt', 'Cần bổ sung'])
+            ->exists();
+        $pendingComplaints = KhieuNai::whereIn('phieu_id', $sheetIds)
+            ->whereIn('trang_thai', ['Chờ xử lý', 'Đang xử lý'])
+            ->exists();
+        $pendingEventScores = DB::table('su_kien_diem_cong_sinh_vien')
+            ->whereIn('phieu_id', $sheetIds)
+            ->where('trang_thai', 'Chờ CTSV duyệt')
+            ->exists();
+
+        if ($pendingEvidence || $pendingComplaints || $pendingEventScores) {
+            return back()->withErrors(['msg' => 'Không thể khóa: vẫn còn minh chứng, khiếu nại hoặc điểm sự kiện đang chờ xử lý.']);
+        }
+
         $query->update([
-            'trang_thai' => 'Đã khóa',
-            'trang_thai_quy_trinh' => 'Đã khóa',
+            'trang_thai' => PhieuDanhGia::TRANG_THAI_DA_KHOA,
+            'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_DA_KHOA,
             'da_khoa' => true,
             'khoa_luc' => now(),
             'khoa_boi' => Auth::id(),
@@ -257,7 +324,7 @@ class CtsvController extends Controller
     public function minhChungIndex(Request $request)
     {
         $mcs = MinhChung::with('phieu.sinhVien', 'tieuChi', 'duyetBoi')
-            ->when($request->trang_thai, fn ($q) => $q->where('trang_thai', $request->trang_thai))
+            ->when($request->trang_thai, fn ($q) => $q->where('trang_thai_xu_ly', $request->trang_thai))
             ->latest()->paginate(20)->withQueryString();
 
         return view('ctsv.minh_chung.index', compact('mcs'));
@@ -266,18 +333,21 @@ class CtsvController extends Controller
     public function duyetMinhChung(Request $request, int $id)
     {
         $request->validate([
-            'trang_thai' => 'required|in:Hợp lệ,Không hợp lệ',
+            'trang_thai' => 'required|in:Hợp lệ,Cần bổ sung,Không hợp lệ',
             'ghi_chu_duyet' => 'nullable|string|max:1000',
-            'ly_do_tu_choi' => 'nullable|string|max:2000',
+            'ly_do_tu_choi' => 'required_unless:trang_thai,Hợp lệ|nullable|string|max:2000',
+            'han_bo_sung' => 'required_if:trang_thai,Cần bổ sung|nullable|date|after:today',
         ]);
 
         $minhChung = MinhChung::with('phieu.sinhVien')->findOrFail($id);
         $minhChung->update([
-            'trang_thai' => $request->trang_thai,
+            'trang_thai' => $request->trang_thai === 'Hợp lệ' ? 'Hợp lệ' : ($request->trang_thai === 'Không hợp lệ' ? 'Không hợp lệ' : 'Chờ duyệt'),
+            'trang_thai_xu_ly' => $request->trang_thai,
             'duyet_boi' => Auth::id(),
             'ngay_duyet' => now(),
             'ghi_chu_duyet' => $request->ghi_chu_duyet,
             'ly_do_tu_choi' => $request->ly_do_tu_choi,
+            'han_bo_sung' => $request->trang_thai === 'Cần bổ sung' ? $request->han_bo_sung : null,
         ]);
 
         ThongBao::create([
@@ -302,11 +372,14 @@ class CtsvController extends Controller
 
     public function khieuNaiIndex(Request $request)
     {
-        $kns = KhieuNai::with('sinhVien', 'phieu.dot', 'tieuChi', 'xuLyBoi')
+        $kns = KhieuNai::with('sinhVien', 'phieu.dot', 'tieuChi', 'xuLyBoi', 'nguoiPhuTrach')
             ->when($request->trang_thai, fn ($q) => $q->where('trang_thai', $request->trang_thai))
+            ->when($request->nguoi_phu_trach_id, fn ($q) => $q->where('nguoi_phu_trach_id', $request->nguoi_phu_trach_id))
+            ->when($request->muc_do, fn ($q) => $q->where('muc_do', $request->muc_do))
             ->latest()->paginate(20)->withQueryString();
+        $users = User::where('trang_thai', true)->whereHas('role', fn ($q) => $q->whereIn('ma_role', ['CTSV', 'ADMIN']))->orderBy('ho_ten')->get();
 
-        return view('ctsv.khieu_nai.index', compact('kns'));
+        return view('ctsv.khieu_nai.detailed', compact('kns', 'users'));
     }
 
     public function xuLyKhieuNai(Request $request, int $id)
@@ -314,12 +387,19 @@ class CtsvController extends Controller
         $request->validate([
             'trang_thai' => 'required|in:Đang xử lý,Đã giải quyết,Từ chối',
             'ket_qua_xu_ly' => 'nullable|string|max:3000',
+            'nguoi_phu_trach_id' => 'required|exists:users,id',
+            'muc_do' => 'required|in:Bình thường,Ưu tiên,Khẩn',
+            'han_xu_ly' => 'nullable|date',
         ]);
 
         $khieuNai = KhieuNai::findOrFail($id);
         $oldStatus = $khieuNai->trang_thai;
         $khieuNai->update([
             'trang_thai' => $request->trang_thai,
+            'nguoi_phu_trach_id' => $request->nguoi_phu_trach_id,
+            'muc_do' => $request->muc_do,
+            'han_xu_ly' => $request->han_xu_ly,
+            'ngay_tiep_nhan' => $khieuNai->ngay_tiep_nhan ?? now(),
             'ket_qua_xu_ly' => $request->ket_qua_xu_ly,
             'xu_ly_boi' => Auth::id(),
             'ngay_xu_ly' => now(),

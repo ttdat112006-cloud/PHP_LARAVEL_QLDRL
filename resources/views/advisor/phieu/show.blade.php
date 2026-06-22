@@ -50,11 +50,12 @@
                     </div>
                 </div>
 
-                @if($phieu->trang_thai === 'Đã nộp')
+                @if($canApprove)
                     <div class="alert alert-warning border-0 small mb-0" style="border-radius: 8px;">
                         <i class="fas fa-exclamation-triangle me-2"></i>Cố vấn hãy kiểm tra điểm tự chấm của sinh viên và nhập điểm duyệt cho từng tiêu chí ở bảng bên phải trước khi nhấn <strong>Duyệt phiếu</strong>.
                     </div>
                 @endif
+                @if($canBcsConfirm)
                 <div class="mt-3">
                     <form action="{{ route('advisor.phieu.bcs', $phieu->id) }}" method="POST">
                         @csrf
@@ -62,6 +63,7 @@
                         <button class="btn btn-outline-primary w-100" type="submit">BCS xac nhan</button>
                     </form>
                 </div>
+                @endif
             </div>
         </div>
 
@@ -134,7 +136,7 @@
                                             <span class="badge bg-light text-dark border">{{ $ct->diem_sv ?? 0 }}</span>
                                         </td>
                                         <td class="text-center pe-4">
-                                            @if($phieu->trang_thai === 'Đã nộp')
+                                            @if($canApprove)
                                                 <input type="number" step="0.5" name="scores[{{ $ct->tc_id }}]" class="form-control text-center mx-auto" style="width: 70px;" value="{{ $ct->diem_sv ?? 0 }}" max="{{ $ct->tieuChi->diem_toida ?? 10 }}" min="0" required>
                                             @else
                                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold">{{ $ct->diem_cv ?? 0 }}</span>
@@ -152,7 +154,7 @@
                 </div>
             </div>
 
-            @if($phieu->trang_thai === 'Đã nộp')
+            @if($canApprove)
                 <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px;">
                     <div class="card-body">
                         <div class="mb-3">
@@ -161,6 +163,7 @@
                         </div>
                         <div class="d-flex justify-content-end gap-2">
                             <a href="{{ route('advisor.dashboard') }}" class="btn btn-outline-secondary px-4">Hủy bỏ</a>
+                            <button type="button" class="btn btn-outline-danger px-4" data-bs-toggle="modal" data-bs-target="#returnSheetModal">Trả về bổ sung</button>
                             <button type="submit" class="btn btn-success px-4 fw-bold">
                                 <i class="fas fa-check-double me-2"></i>Duyệt & Chuyển lên Trường
                             </button>
@@ -168,6 +171,21 @@
                     </div>
                 </div>
             @endif
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="returnSheetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ route('advisor.phieu.tra_ve', $phieu->id) }}" method="POST" class="modal-content">
+            @csrf
+            <div class="modal-header"><h5 class="modal-title">Trả phiếu cho sinh viên bổ sung</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <label class="form-label fw-bold">Nội dung cần bổ sung</label>
+                <textarea name="ly_do_tra_ve" class="form-control mb-3" rows="4" required></textarea>
+                <label class="form-label fw-bold">Hạn nộp lại</label>
+                <input type="datetime-local" name="han_bo_sung_phieu" class="form-control" required>
+            </div>
+            <div class="modal-footer"><button class="btn btn-danger">Xác nhận trả về</button></div>
         </form>
     </div>
 </div>

@@ -70,6 +70,7 @@
                                 <label class="form-label text-secondary small fw-bold">Ghi chú duyệt CTSV</label>
                                 <textarea name="ghi_chu_ctsv" class="form-control" rows="3" placeholder="Nhập ghi chú hoặc ý kiến phê duyệt..."></textarea>
                             </div>
+                            <button type="button" class="btn btn-outline-danger w-100 mb-2" data-bs-toggle="modal" data-bs-target="#ctsvReturnModal">Trả về cố vấn</button>
                             <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm">
                                 <i class="fas fa-check-double me-2"></i>Duyệt & Chốt điểm
                             </button>
@@ -177,6 +178,21 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+<div class="modal fade" id="ctsvReturnModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ route('ctsv.phieu.tra_ve', $phieu->id) }}" method="POST" class="modal-content">
+            @csrf
+            <div class="modal-header"><h5 class="modal-title">Trả phiếu về cố vấn</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <label class="form-label fw-bold">Lý do cần rà soát lại</label>
+                <textarea name="ly_do_tra_ve" class="form-control mb-3" rows="4" required></textarea>
+                <label class="form-label fw-bold">Hạn xử lý lại</label>
+                <input type="datetime-local" name="han_bo_sung_phieu" class="form-control" required>
+            </div>
+            <div class="modal-footer"><button class="btn btn-danger">Xác nhận trả về</button></div>
+        </form>
     </div>
 </div>
 @endsection

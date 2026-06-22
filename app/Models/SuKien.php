@@ -18,6 +18,11 @@ class SuKien extends Model
 
     protected $casts = [
         'ngay_to_chuc' => 'datetime',
+        'mo_dang_ky_luc' => 'datetime',
+        'dong_dang_ky_luc' => 'datetime',
+        'bat_dau_luc' => 'datetime',
+        'ket_thuc_luc' => 'datetime',
+        'ngay_duyet' => 'datetime',
     ];
 
     public function clb(): BelongsTo

@@ -11,6 +11,7 @@ use App\Models\PhieuDanhGia;
 use App\Models\ThoiGianKhieuNai;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class TrungCapFeatureController extends Controller
 {
@@ -75,8 +76,12 @@ class TrungCapFeatureController extends Controller
             return back()->withErrors(['msg' => 'Phieu da khoa, khong the xac nhan.']);
         }
 
+        if (! $phieu->choBanCanSuDuyet()) {
+            return back()->withErrors(['msg' => 'Phieu khong o trang thai cho ban can su xac nhan.']);
+        }
+
         $phieu->update([
-            'trang_thai_quy_trinh' => 'Ban cán sự đã xác nhận',
+            'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_CHO_CV_DUYET,
             'ban_can_su_id' => Auth::id(),
             'ngay_bcs_xac_nhan' => now(),
         ]);
@@ -91,10 +96,22 @@ class TrungCapFeatureController extends Controller
         $request->validate(['ly_do' => 'nullable|string|max:1000']);
         $phieu = PhieuDanhGia::findOrFail($id);
 
+        if ($phieu->trang_thai !== PhieuDanhGia::TRANG_THAI_CTSV_DUYET) {
+            return back()->withErrors(['msg' => 'Chỉ được khóa phiếu đã được CTSV chốt điểm.']);
+        }
+
+        $hasPendingItems = $phieu->minhChungs()->whereIn('trang_thai_xu_ly', ['Chờ duyệt', 'Cần bổ sung'])->exists()
+            || $phieu->khieuNais()->whereIn('trang_thai', ['Chờ xử lý', 'Đang xử lý'])->exists()
+            || DB::table('su_kien_diem_cong_sinh_vien')->where('phieu_id', $phieu->id)->where('trang_thai', 'Chờ CTSV duyệt')->exists();
+
+        if ($hasPendingItems) {
+            return back()->withErrors(['msg' => 'Phiếu còn hồ sơ đang chờ xử lý nên chưa thể khóa.']);
+        }
+
         $phieu->update([
             'da_khoa' => true,
             'trang_thai' => PhieuDanhGia::TRANG_THAI_DA_KHOA,
-            'trang_thai_quy_trinh' => 'Đã khóa',
+            'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_DA_KHOA,
             'khoa_luc' => now(),
             'khoa_boi' => Auth::id(),
         ]);
@@ -117,7 +134,7 @@ class TrungCapFeatureController extends Controller
 
         $phieu->update([
             'da_khoa' => false,
-            'trang_thai_quy_trinh' => 'Trả về chỉnh sửa',
+            'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_TRA_VE_CHINH_SUA,
             'mo_khoa_luc' => now(),
             'mo_khoa_boi' => Auth::id(),
             'ly_do_mo_khoa' => $request->ly_do,

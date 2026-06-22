@@ -17,8 +17,11 @@
                 </select>
             </div>
             <div class="col-md-6 d-flex align-items-end">
-                <a class="btn btn-success px-4 me-2" href="{{ route('ctsv.bao_cao.export', ['dot_id' => $dotId]) }}">
-                    <i class="fas fa-file-csv me-2"></i>Xuất CSV
+                <a class="btn btn-outline-success px-3 me-2" href="{{ route('ctsv.bao_cao.export', ['dot_id' => $dotId, 'loai' => 'tam_tinh']) }}">
+                    <i class="fas fa-file-csv me-2"></i>Xuất tạm tính
+                </a>
+                <a class="btn btn-success px-3 me-2" href="{{ route('ctsv.bao_cao.export', ['dot_id' => $dotId, 'loai' => 'chinh_thuc']) }}">
+                    <i class="fas fa-lock me-2"></i>Xuất chính thức
                 </a>
                 <button type="button" class="btn btn-outline-success px-4" onclick="window.print()">
                     <i class="fas fa-print me-2"></i>In báo cáo

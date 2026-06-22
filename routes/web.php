@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AdminSuKienController;
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\CobanFeatureController;
 use App\Http\Controllers\CtsvController;
+use App\Http\Controllers\EventWorkflowController;
+use App\Http\Controllers\SecureQrAttendanceController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TrungCapFeatureController;
 use App\Http\Controllers\WebAuthController;
@@ -78,8 +79,6 @@ Route::prefix('admin')->middleware(['auth', 'role:ADMIN'])->group(function () {
     // CLB
     Route::get('/clb', [AdminController::class, 'clbs'])->name('admin.clb');
     Route::post('/clb', [AdminController::class, 'storeClb'])->name('admin.clb.store');
-    Route::get('/su-kien', [AdminSuKienController::class, 'index'])->name('admin.su_kien');
-    Route::post('/su-kien', [AdminSuKienController::class, 'store'])->name('admin.su_kien.store');
 
     // Tiêu chí
     Route::get('/bo-tieu-chi', [AdminController::class, 'boTieuChis'])->name('admin.bo_tc');
@@ -112,6 +111,24 @@ Route::prefix('admin')->middleware(['auth', 'role:ADMIN'])->group(function () {
 // CTSV
 // ──────────────────────────────────────────────────────────
 
+Route::prefix('admin')->middleware(['auth', 'role:ADMIN,CTSV,SV'])->group(function () {
+    Route::get('/su-kien', [EventWorkflowController::class, 'index'])->name('admin.su_kien');
+    Route::post('/su-kien', [EventWorkflowController::class, 'store'])->name('admin.su_kien.store');
+    Route::post('/su-kien/{id}/gui-duyet', [EventWorkflowController::class, 'submit'])->name('admin.su_kien.submit');
+    Route::post('/su-kien/{id}/xet-duyet', [EventWorkflowController::class, 'review'])->name('admin.su_kien.review');
+    Route::post('/su-kien/{id}/giam-sat', [EventWorkflowController::class, 'assignSupervisor'])->name('admin.su_kien.supervisor');
+    Route::post('/su-kien/{id}/trang-thai', [EventWorkflowController::class, 'transition'])->name('admin.su_kien.transition');
+    Route::post('/su-kien/{id}/cau-hinh-diem', [EventWorkflowController::class, 'configureScore'])->name('admin.su_kien.score_config');
+    Route::post('/su-kien/{id}/nguoi-tham-gia', [EventWorkflowController::class, 'addParticipant'])->name('admin.su_kien.participant');
+    Route::post('/su-kien/{eventId}/nguoi-tham-gia/{participantId}', [EventWorkflowController::class, 'confirmParticipant'])->name('admin.su_kien.participant.confirm');
+    Route::post('/su-kien/{id}/lap-de-xuat-diem', [EventWorkflowController::class, 'generateScoreProposals'])->name('admin.su_kien.score_generate');
+    Route::post('/su-kien/{id}/duyet-diem', [EventWorkflowController::class, 'approveScoreProposals'])->name('admin.su_kien.score_approve');
+    Route::get('/su-kien/{eventId}/qr', [SecureQrAttendanceController::class, 'present'])->name('admin.su_kien.qr.present');
+    Route::post('/su-kien/{eventId}/qr', [SecureQrAttendanceController::class, 'generate'])->name('admin.su_kien.qr.generate');
+    Route::get('/su-kien/{eventId}/diem-danh', [SecureQrAttendanceController::class, 'review'])->name('admin.su_kien.attendance.review');
+    Route::get('/diem-danh/{attendanceId}/anh', [SecureQrAttendanceController::class, 'photo'])->name('admin.su_kien.attendance.photo');
+    Route::post('/diem-danh/{attendanceId}/xu-ly', [SecureQrAttendanceController::class, 'decide'])->name('admin.su_kien.attendance.decide');
+});
 Route::prefix('ctsv')->middleware(['auth', 'role:CTSV,ADMIN'])->group(function () {
     Route::get('/', [CtsvController::class, 'dashboard'])->name('ctsv.dashboard');
 
@@ -125,6 +142,7 @@ Route::prefix('ctsv')->middleware(['auth', 'role:CTSV,ADMIN'])->group(function (
     Route::get('/phieu', [CtsvController::class, 'phieuIndex'])->name('ctsv.phieu');
     Route::get('/phieu/{id}', [CtsvController::class, 'phieuShow'])->name('ctsv.phieu.show');
     Route::post('/phieu/{id}/duyet', [CtsvController::class, 'duyet'])->name('ctsv.phieu.duyet');
+    Route::post('/phieu/{id}/tra-ve', [CtsvController::class, 'traVePhieu'])->name('ctsv.phieu.tra_ve');
     Route::post('/phieu/{id}/khoa', [TrungCapFeatureController::class, 'khoaPhieu'])->name('ctsv.phieu.khoa');
     Route::post('/phieu/{id}/mo-khoa', [TrungCapFeatureController::class, 'moKhoaPhieu'])->name('ctsv.phieu.mo_khoa');
 
@@ -152,6 +170,7 @@ Route::prefix('advisor')->middleware(['auth', 'role:CV,CTSV,ADMIN'])->group(func
     Route::get('/phieu/{id}', [AdvisorController::class, 'phieuShow'])->name('advisor.phieu.show');
     Route::post('/phieu/{id}/bcs-xac-nhan', [TrungCapFeatureController::class, 'banCanSuXacNhan'])->name('advisor.phieu.bcs');
     Route::post('/phieu/{id}/duyet', [AdvisorController::class, 'duyet'])->name('advisor.phieu.duyet');
+    Route::post('/phieu/{id}/tra-ve', [AdvisorController::class, 'traVe'])->name('advisor.phieu.tra_ve');
     Route::get('/khieu-nai', [AdvisorController::class, 'khieuNaiIndex'])->name('advisor.kn');
 });
 
@@ -164,5 +183,8 @@ Route::prefix('student')->middleware(['auth', 'role:SV,CV,CTSV,ADMIN'])->group(f
     Route::post('/self-evaluate', [StudentController::class, 'selfEvaluate'])->name('student.evaluate');
     Route::post('/nop-phieu', [StudentController::class, 'nopPhieu'])->name('student.nop');
     Route::post('/minh-chung', [StudentController::class, 'uploadMinhChung'])->name('student.mc');
+    Route::post('/minh-chung/{id}/nop-lai', [StudentController::class, 'nopLaiMinhChung'])->name('student.mc.nop_lai');
     Route::post('/khieu-nai', [StudentController::class, 'guiKhieuNai'])->name('student.kn');
+    Route::get('/qr-checkin', [SecureQrAttendanceController::class, 'show'])->name('student.qr.show');
+    Route::post('/qr-checkin/{attendanceId}', [SecureQrAttendanceController::class, 'confirm'])->name('student.qr.confirm');
 });

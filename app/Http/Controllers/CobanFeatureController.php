@@ -99,14 +99,27 @@ class CobanFeatureController extends Controller
     {
         $data = $request->validate([
             'dot_id' => 'required|exists:dot_danh_gia,id',
+            'loai' => 'nullable|in:tam_tinh,chinh_thuc',
         ]);
 
         $dot = DotDanhGia::findOrFail($data['dot_id']);
+        $isOfficial = ($data['loai'] ?? 'tam_tinh') === 'chinh_thuc';
+
+        if ($isOfficial) {
+            $totalSheets = DB::table('phieu_danh_gia')->where('dot_id', $dot->id)->count();
+            $lockedSheets = DB::table('phieu_danh_gia')->where('dot_id', $dot->id)->where('da_khoa', true)->count();
+
+            if ($totalSheets === 0 || $lockedSheets !== $totalSheets) {
+                return back()->withErrors(['bao_cao' => 'Chỉ được xuất báo cáo chính thức khi toàn bộ phiếu trong đợt đã được CTSV khóa.']);
+            }
+        }
+
         $rows = DB::table('phieu_danh_gia')
             ->join('sinh_vien', 'phieu_danh_gia.sv_id', '=', 'sinh_vien.id')
             ->join('lop', 'sinh_vien.lop_id', '=', 'lop.id')
             ->join('khoa', 'sinh_vien.khoa_id', '=', 'khoa.id')
             ->where('phieu_danh_gia.dot_id', $dot->id)
+            ->when($isOfficial, fn ($query) => $query->where('phieu_danh_gia.da_khoa', true))
             ->select(
                 'sinh_vien.ma_sv',
                 'sinh_vien.ho_ten',
@@ -123,10 +136,11 @@ class CobanFeatureController extends Controller
             ->orderBy('sinh_vien.ma_sv')
             ->get();
 
-        $filename = 'bao-cao-drl-'.$dot->id.'-'.now()->format('YmdHis').'.csv';
+        $reportType = $isOfficial ? 'chinh-thuc' : 'tam-tinh';
+        $filename = "bao-cao-drl-{$reportType}-{$dot->id}-".now()->format('YmdHis').'.csv';
 
         BaoCaoXuatFile::create([
-            'loai_bao_cao' => 'Danh sach diem theo dot',
+            'loai_bao_cao' => $isOfficial ? 'Danh sách điểm chính thức theo đợt' : 'Danh sách điểm tạm tính theo đợt',
             'dinh_dang' => 'CSV',
             'dot_id' => $dot->id,
             'ten_file' => $filename,

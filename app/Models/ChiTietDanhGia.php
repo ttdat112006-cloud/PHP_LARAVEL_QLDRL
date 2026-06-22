@@ -11,7 +11,7 @@ class ChiTietDanhGia extends Model
 
     protected $fillable = [
         'phieu_id', 'tc_id',
-        'diem_sv', 'diem_cv', 'diem_cuoi', 'ghi_chu',
+        'diem_sv', 'diem_su_kien', 'diem_cv', 'diem_cuoi', 'ghi_chu',
     ];
 
     public function phieu(): BelongsTo

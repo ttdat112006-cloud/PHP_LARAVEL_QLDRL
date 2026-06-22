@@ -13,6 +13,7 @@
                     <option value="">Tat ca</option>
                     <option value="Chờ duyệt" {{ request('trang_thai') === 'Chờ duyệt' ? 'selected' : '' }}>Cho duyet</option>
                     <option value="Hợp lệ" {{ request('trang_thai') === 'Hợp lệ' ? 'selected' : '' }}>Hop le</option>
+                    <option value="Cần bổ sung" {{ request('trang_thai') === 'Cần bổ sung' ? 'selected' : '' }}>Can bo sung</option>
                     <option value="Không hợp lệ" {{ request('trang_thai') === 'Không hợp lệ' ? 'selected' : '' }}>Khong hop le</option>
                 </select>
             </div>
@@ -63,7 +64,11 @@
                                     <div class="small text-danger mt-1">{{ $mc->ly_do_tu_choi }}</div>
                                 @endif
                             </td>
-                            <td><span class="badge bg-secondary-subtle text-secondary border">{{ $mc->trang_thai }}</span></td>
+                            <td>
+                                <span class="badge bg-secondary-subtle text-secondary border">{{ $mc->trang_thai_xu_ly ?? $mc->trang_thai }}</span>
+                                @if($mc->han_bo_sung)<div class="small text-danger mt-1">Hạn: {{ $mc->han_bo_sung->format('d/m/Y H:i') }}</div>@endif
+                                @if($mc->so_lan_bo_sung)<div class="small text-muted">Nộp lại {{ $mc->so_lan_bo_sung }} lần</div>@endif
+                            </td>
                             <td class="small text-muted">{{ $mc->duyetBoi->ho_ten ?? 'Chua duyet' }}</td>
                             <td class="text-end pe-4">
                                 <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#duyetMcModal{{ $mc->id }}">
@@ -94,7 +99,8 @@
                                                 <label class="form-label text-secondary small fw-bold">Danh gia</label>
                                                 <select name="trang_thai" class="form-select" required>
                                                     <option value="Hợp lệ" {{ $mc->trang_thai == 'Hợp lệ' ? 'selected' : '' }}>Hop le</option>
-                                                    <option value="Không hợp lệ" {{ $mc->trang_thai == 'Không hợp lệ' ? 'selected' : '' }}>Khong hop le</option>
+                                                    <option value="Cần bổ sung" {{ ($mc->trang_thai_xu_ly ?? $mc->trang_thai) == 'Cần bổ sung' ? 'selected' : '' }}>Can bo sung</option>
+                                                    <option value="Không hợp lệ" {{ ($mc->trang_thai_xu_ly ?? $mc->trang_thai) == 'Không hợp lệ' ? 'selected' : '' }}>Khong hop le</option>
                                                 </select>
                                             </div>
                                             <div class="mb-3">
@@ -102,7 +108,11 @@
                                                 <textarea name="ghi_chu_duyet" class="form-control" rows="3">{{ $mc->ghi_chu_duyet }}</textarea>
                                             </div>
                                             <div class="mb-3">
-                                                <label class="form-label text-secondary small fw-bold">Ly do tu choi</label>
+                                                <label class="form-label text-secondary small fw-bold">Han bo sung (neu yeu cau bo sung)</label>
+                                                <input type="datetime-local" name="han_bo_sung" class="form-control" value="{{ $mc->han_bo_sung?->format('Y-m-d\TH:i') }}">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label text-secondary small fw-bold">Ly do / noi dung can bo sung</label>
                                                 <textarea name="ly_do_tu_choi" class="form-control" rows="2">{{ $mc->ly_do_tu_choi }}</textarea>
                                             </div>
                                         </div>

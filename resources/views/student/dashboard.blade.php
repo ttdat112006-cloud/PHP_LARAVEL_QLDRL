@@ -124,6 +124,14 @@
                                 </div>
                             </div>
 
+                            @if($phieu->trang_thai_quy_trinh === 'Trả về chỉnh sửa')
+                                <div class="alert alert-danger">
+                                    <strong>Phiếu được trả về để bổ sung.</strong><br>
+                                    {{ $phieu->ly_do_tra_ve }}
+                                    @if($phieu->han_bo_sung_phieu)<div class="mt-1">Hạn nộp lại: <strong>{{ $phieu->han_bo_sung_phieu->format('d/m/Y H:i') }}</strong></div>@endif
+                                </div>
+                            @endif
+
                             @if($phieu->trang_thai === 'Chưa nộp')
                                 <form action="{{ route('student.evaluate') }}" method="POST">
                                     @csrf
@@ -277,12 +285,24 @@
                                                             </a>
                                                         </td>
                                                         <td>
-                                                            @if($mc->trang_thai === 'Chờ duyệt')
+                                                            @php($evidenceStatus = $mc->trang_thai_xu_ly ?? $mc->trang_thai)
+                                                            @if($evidenceStatus === 'Chờ duyệt')
                                                                 <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Chờ duyệt</span>
-                                                            @elseif($mc->trang_thai === 'Hợp lệ')
+                                                            @elseif($evidenceStatus === 'Hợp lệ')
                                                                 <span class="badge bg-success-subtle text-success border border-success-subtle">Hợp lệ</span>
+                                                            @elseif($evidenceStatus === 'Cần bổ sung')
+                                                                <span class="badge bg-info-subtle text-info border border-info-subtle">Cần bổ sung</span>
+                                                                <div class="small text-danger mt-1">{{ $mc->ly_do_tu_choi }}</div>
+                                                                @if($mc->han_bo_sung)<div class="small text-muted">Hạn {{ $mc->han_bo_sung->format('d/m/Y H:i') }}</div>@endif
+                                                                <form action="{{ route('student.mc.nop_lai', $mc->id) }}" method="POST" enctype="multipart/form-data" class="mt-2">
+                                                                    @csrf
+                                                                    <input type="file" name="file" class="form-control form-control-sm mb-1" required>
+                                                                    <input type="text" name="mo_ta" class="form-control form-control-sm mb-1" value="{{ $mc->mo_ta }}" required>
+                                                                    <button class="btn btn-sm btn-info">Nộp lại</button>
+                                                                </form>
                                                             @else
-                                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Từ chối</span>
+                                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Không hợp lệ</span>
+                                                                <div class="small text-danger mt-1">{{ $mc->ly_do_tu_choi }}</div>
                                                             @endif
                                                         </td>
                                                     </tr>

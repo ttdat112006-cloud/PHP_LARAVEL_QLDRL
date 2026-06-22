@@ -12,6 +12,7 @@ use App\Services\PhieuDanhGiaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AdvisorController extends Controller
 {
@@ -32,12 +33,16 @@ class AdvisorController extends Controller
             ->latest()
             ->paginate(20);
 
+        $sheets->getCollection()->each(function (PhieuDanhGia $phieu) {
+            $phieu->setAttribute('can_advisor_approve', $this->canApprove($phieu));
+        });
+
         $stats = [
             'cho_duyet' => $sheets->total(),
             'da_nop' => PhieuDanhGia::whereHas('sinhVien', fn ($q) => $q->whereIn('lop_id', $lopIds))
-                ->where('trang_thai', 'Đã nộp')->count(),
+                ->where('trang_thai', PhieuDanhGia::TRANG_THAI_DA_NOP)->count(),
             'da_duyet' => PhieuDanhGia::whereHas('sinhVien', fn ($q) => $q->whereIn('lop_id', $lopIds))
-                ->where('trang_thai', 'CV đã duyệt')->count(),
+                ->where('trang_thai', PhieuDanhGia::TRANG_THAI_CV_DUYET)->count(),
         ];
 
         return view('advisor.dashboard', compact('coVan', 'sheets', 'stats', 'lopIds'));
@@ -56,7 +61,10 @@ class AdvisorController extends Controller
         // Kiểm tra cố vấn có quyền xem phiếu này không
         $this->assertCanAccess($phieu);
 
-        return view('advisor.phieu.show', compact('phieu'));
+        $canApprove = $this->canApprove($phieu);
+        $canBcsConfirm = $phieu->choBanCanSuDuyet() && ! $phieu->isLocked();
+
+        return view('advisor.phieu.show', compact('phieu', 'canApprove', 'canBcsConfirm'));
     }
 
     public function duyet(Request $request, int $id)
@@ -65,8 +73,12 @@ class AdvisorController extends Controller
 
         $this->assertCanAccess($phieu);
 
-        if ($phieu->trang_thai !== 'Đã nộp') {
-            return back()->withErrors(['msg' => 'Phiếu chưa được sinh viên nộp.']);
+        if (! $this->canApprove($phieu)) {
+            return back()->withErrors(['msg' => 'Phiếu chưa sẵn sàng để cố vấn duyệt hoặc đã bị khóa.']);
+        }
+
+        if ($phieu->minhChungs()->whereIn('trang_thai_xu_ly', ['Chờ duyệt', 'Cần bổ sung'])->exists()) {
+            return back()->withErrors(['msg' => 'Phiếu còn minh chứng chưa xử lý xong.']);
         }
 
         $request->validate([
@@ -82,40 +94,90 @@ class AdvisorController extends Controller
                 $score = (float) ($request->input("scores.{$ct->tc_id}") ?? $ct->diem_sv ?? 0);
                 $oldScore = $ct->diem_cv;
                 $ct->update(['diem_cv' => $score]);
-                LichSuThayDoiDiem::create([
-                    'phieu_id' => $phieu->id,
-                    'chi_tiet_id' => $ct->id,
-                    'tieu_chi_id' => $ct->tc_id,
-                    'nguoi_sua_id' => Auth::id(),
-                    'vai_tro_sua' => 'Cố vấn',
-                    'diem_truoc' => $oldScore,
-                    'diem_sau' => $score,
-                    'ly_do' => $request->ghi_chu_cv,
-                ]);
+                if (Schema::hasTable('lich_su_thay_doi_diem')) {
+                    LichSuThayDoiDiem::create([
+                        'phieu_id' => $phieu->id,
+                        'chi_tiet_id' => $ct->id,
+                        'tieu_chi_id' => $ct->tc_id,
+                        'nguoi_sua_id' => Auth::id(),
+                        'vai_tro_sua' => 'Cố vấn',
+                        'diem_truoc' => $oldScore,
+                        'diem_sau' => $score,
+                        'ly_do' => $request->ghi_chu_cv,
+                    ]);
+                }
                 $total += $score;
             }
 
-            $phieu->update([
+            $updateData = [
                 'tong_diem_cv' => min(100, $total),
-                'trang_thai' => 'CV đã duyệt',
-                'trang_thai_quy_trinh' => 'Cố vấn đã duyệt',
+                'trang_thai' => PhieuDanhGia::TRANG_THAI_CV_DUYET,
                 'ngay_cv_duyet' => now(),
-                'ngay_co_van_duyet' => now(),
                 'cv_duyet_boi' => Auth::id(),
-                'co_van_duyet_id' => Auth::id(),
                 'ghi_chu_cv' => $request->ghi_chu_cv,
-            ]);
+            ];
 
-            LichSuDuyetPhieu::create([
-                'phieu_id' => $phieu->id,
-                'nguoi_duyet_id' => Auth::id(),
-                'cap_duyet' => 'Cố vấn duyệt',
-                'hanh_dong' => 'Duyệt',
-                'ghi_chu' => $request->ghi_chu_cv,
-            ]);
+            foreach ([
+                'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_CHO_CTSV_DUYET,
+                'ngay_co_van_duyet' => now(),
+                'co_van_duyet_id' => Auth::id(),
+            ] as $column => $value) {
+                if (Schema::hasColumn('phieu_danh_gia', $column)) {
+                    $updateData[$column] = $value;
+                }
+            }
+
+            $phieu->update($updateData);
+
+            if (Schema::hasTable('lich_su_duyet_phieu')) {
+                LichSuDuyetPhieu::create([
+                    'phieu_id' => $phieu->id,
+                    'nguoi_duyet_id' => Auth::id(),
+                    'cap_duyet' => 'Cố vấn duyệt',
+                    'hanh_dong' => 'Duyệt',
+                    'ghi_chu' => $request->ghi_chu_cv,
+                ]);
+            }
         });
 
         return back()->with('success', 'Đã duyệt phiếu cấp Cố vấn học tập.');
+    }
+
+    public function traVe(Request $request, int $id)
+    {
+        $phieu = PhieuDanhGia::findOrFail($id);
+        $this->assertCanAccess($phieu);
+
+        if ($phieu->isLocked() || ! in_array($phieu->trang_thai_quy_trinh, [
+            PhieuDanhGia::QUY_TRINH_CHO_CV_DUYET,
+            PhieuDanhGia::QUY_TRINH_CHO_CTSV_DUYET,
+        ], true)) {
+            return back()->withErrors(['msg' => 'Phiếu không ở trạng thái có thể trả về.']);
+        }
+
+        $data = $request->validate([
+            'ly_do_tra_ve' => 'required|string|max:2000',
+            'han_bo_sung_phieu' => 'required|date|after:now',
+        ]);
+
+        $phieu->update([
+            'trang_thai' => PhieuDanhGia::TRANG_THAI_CHUA_NOP,
+            'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_TRA_VE_CHINH_SUA,
+            'ly_do_tra_ve' => $data['ly_do_tra_ve'],
+            'han_bo_sung_phieu' => $data['han_bo_sung_phieu'],
+            'tra_ve_boi' => Auth::id(),
+            'tra_ve_luc' => now(),
+        ]);
+
+        LichSuDuyetPhieu::create([
+            'phieu_id' => $phieu->id,
+            'nguoi_duyet_id' => Auth::id(),
+            'cap_duyet' => 'Cố vấn',
+            'hanh_dong' => 'Trả về bổ sung',
+            'ghi_chu' => $data['ly_do_tra_ve'],
+        ]);
+
+        return back()->with('success', 'Đã trả phiếu cho sinh viên bổ sung.');
     }
 
     public function khieuNaiIndex()
@@ -144,5 +206,14 @@ class AdvisorController extends Controller
             ->exists();
 
         abort_if(! $allowed, 403, 'Bạn không phụ trách lớp này.');
+    }
+
+    private function canApprove(PhieuDanhGia $phieu): bool
+    {
+        if ($phieu->isLocked()) {
+            return false;
+        }
+
+        return $phieu->choCoVanDuyet();
     }
 }

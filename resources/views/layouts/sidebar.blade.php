@@ -124,6 +124,11 @@
                 <li class="nav-header" style="color:rgba(255,255,255,0.4);font-size:0.7rem;letter-spacing:0.1em">MODULE CTSV</li>
                 @endif
                 <li class="nav-item">
+                    <a href="/admin/su-kien" class="nav-link {{ request()->is('admin/su-kien*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-calendar-plus"></i><p>Duyệt & quản lý sự kiện</p>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a href="/ctsv/dot" class="nav-link {{ request()->is('ctsv/dot*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-calendar-check"></i><p>Đợt đánh giá</p>
                     </a>
@@ -183,6 +188,13 @@
                         <i class="nav-icon fas fa-home"></i><p>Phiếu rèn luyện</p>
                     </a>
                 </li>
+                @if(auth()->user()->sinhVien?->thanhVienClbs()->where('trang_thai', true)->whereIn('vai_tro', ['Chủ nhiệm', 'Phó chủ nhiệm', 'Ban chấp hành'])->exists())
+                <li class="nav-item">
+                    <a href="/admin/su-kien" class="nav-link {{ request()->is('admin/su-kien*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-calendar-plus"></i><p>Sự kiện CLB</p>
+                    </a>
+                </li>
+                @endif
                 <li class="nav-item">
                     <a href="/student#minh-chung" class="nav-link">
                         <i class="nav-icon fas fa-paperclip"></i><p>Minh chứng</p>

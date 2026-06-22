@@ -6,6 +6,7 @@ use App\Models\DotDanhGia;
 use App\Models\NhatKyHeThong;
 use App\Models\PhieuDanhGia;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PhieuDanhGiaService
 {
@@ -14,9 +15,15 @@ class PhieuDanhGiaService
      */
     public function ensurePhieu(int $dotId, int $svId): PhieuDanhGia
     {
+        $defaults = ['trang_thai' => PhieuDanhGia::TRANG_THAI_CHUA_NOP];
+
+        if (Schema::hasColumn('phieu_danh_gia', 'trang_thai_quy_trinh')) {
+            $defaults['trang_thai_quy_trinh'] = PhieuDanhGia::QUY_TRINH_TAM_TINH;
+        }
+
         return PhieuDanhGia::firstOrCreate(
             ['dot_id' => $dotId, 'sv_id' => $svId],
-            ['trang_thai' => PhieuDanhGia::TRANG_THAI_CHUA_NOP]
+            $defaults
         );
     }
 
@@ -107,8 +114,7 @@ class PhieuDanhGiaService
      */
     public function coTheNop(PhieuDanhGia $phieu): bool
     {
-        return in_array($phieu->trang_thai, [
-            PhieuDanhGia::TRANG_THAI_CHUA_NOP,
-        ]);
+        return $phieu->trang_thai === PhieuDanhGia::TRANG_THAI_CHUA_NOP
+            || $phieu->trang_thai_quy_trinh === PhieuDanhGia::QUY_TRINH_TRA_VE_CHINH_SUA;
     }
 }

@@ -96,7 +96,7 @@
                                 @endif
                             </td>
                             <td class="text-end pe-4">
-                                @if($phieu->trang_thai === 'Đã nộp')
+                                @if($phieu->can_advisor_approve)
                                     <a href="{{ route('advisor.phieu.show', $phieu->id) }}" class="btn btn-sm btn-success">
                                         <i class="fas fa-gavel me-1"></i> Duyệt phiếu
                                     </a>

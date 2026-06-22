@@ -99,6 +99,11 @@ class StudentController extends Controller
 
         $phieu = $this->phieuService->ensurePhieu($dot->id, $sinhVien->id);
 
+        if ($phieu->trang_thai_quy_trinh === PhieuDanhGia::QUY_TRINH_TRA_VE_CHINH_SUA
+            && $phieu->han_bo_sung_phieu && now()->gt($phieu->han_bo_sung_phieu)) {
+            return back()->withErrors(['msg' => 'Đã quá hạn bổ sung phiếu.']);
+        }
+
         if (! $this->phieuService->coTheNop($phieu)) {
             return back()->withErrors(['msg' => 'Phiếu đánh giá của bạn đã được nộp và không thể chỉnh sửa.']);
         }
@@ -148,14 +153,21 @@ class StudentController extends Controller
 
         $phieu = $this->phieuService->ensurePhieu($dot->id, $sinhVien->id);
 
+        if ($phieu->trang_thai_quy_trinh === PhieuDanhGia::QUY_TRINH_TRA_VE_CHINH_SUA
+            && $phieu->han_bo_sung_phieu && now()->gt($phieu->han_bo_sung_phieu)) {
+            return back()->withErrors(['msg' => 'Đã quá hạn bổ sung phiếu.']);
+        }
+
         if (! $this->phieuService->coTheNop($phieu)) {
             return back()->withErrors(['msg' => 'Phiếu đã được nộp trước đó.']);
         }
 
         $phieu->update([
             'trang_thai' => PhieuDanhGia::TRANG_THAI_DA_NOP,
-            'trang_thai_quy_trinh' => 'Sinh viên đã nộp',
+            'trang_thai_quy_trinh' => PhieuDanhGia::QUY_TRINH_CHO_BCS_DUYET,
             'ngay_nop' => now(),
+            'ly_do_tra_ve' => null,
+            'han_bo_sung_phieu' => null,
         ]);
 
         LichSuDuyetPhieu::create([
@@ -217,6 +229,7 @@ class StudentController extends Controller
             'kich_thuoc' => $file->getSize(),
             'mo_ta' => $request->mo_ta,
             'trang_thai' => 'Chờ duyệt',
+            'trang_thai_xu_ly' => 'Chờ duyệt',
             'uploaded_by' => Auth::id(),
         ]);
 
@@ -226,6 +239,49 @@ class StudentController extends Controller
     // ──────────────────────────────────────────────────────────
     // KHIẾU NẠI
     // ──────────────────────────────────────────────────────────
+
+    public function nopLaiMinhChung(Request $request, int $id)
+    {
+        $sinhVien = SinhVien::where('user_id', Auth::id())->firstOrFail();
+        $minhChung = MinhChung::whereHas('phieu', fn ($query) => $query->where('sv_id', $sinhVien->id))
+            ->findOrFail($id);
+
+        if ($minhChung->trang_thai_xu_ly !== 'Cần bổ sung') {
+            return back()->withErrors(['msg' => 'Minh chứng này không ở trạng thái cần bổ sung.']);
+        }
+
+        if ($minhChung->han_bo_sung && now()->gt($minhChung->han_bo_sung)) {
+            return back()->withErrors(['msg' => 'Đã quá hạn bổ sung minh chứng.']);
+        }
+
+        $request->validate([
+            'file' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+            'mo_ta' => 'required|string|max:1000',
+        ]);
+
+        $file = $request->file('file');
+        $path = $file->store('minh_chung', 'public');
+        $url = Storage::url($path);
+
+        $minhChung->update([
+            'ten_file' => basename($path),
+            'ten_goc' => $file->getClientOriginalName(),
+            'duong_dan' => $url,
+            'url_xem_truoc' => $url,
+            'loai_file' => $file->getMimeType(),
+            'mime_type' => $file->getMimeType(),
+            'kich_thuoc' => $file->getSize(),
+            'mo_ta' => $request->mo_ta,
+            'trang_thai' => 'Chờ duyệt',
+            'trang_thai_xu_ly' => 'Chờ duyệt',
+            'so_lan_bo_sung' => $minhChung->so_lan_bo_sung + 1,
+            'ngay_nop_lai' => now(),
+            'duyet_boi' => null,
+            'ngay_duyet' => null,
+        ]);
+
+        return back()->with('success', 'Đã nộp lại minh chứng để CTSV xem xét.');
+    }
 
     public function guiKhieuNai(Request $request)
     {
